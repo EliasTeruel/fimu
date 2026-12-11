@@ -1,0 +1,23 @@
+'use client'
+// Copied only to ignored validation tree; never a public application route.
+import { useState } from 'react'
+import AdminPage from '@/app/admin/page'
+import CloudinaryUploadWidget from '@/app/components/CloudinaryUploadWidget'
+import { productUploadOptions } from '@/lib/cloudinary-upload-options'
+
+export default function Harness() {
+  const [screen, setScreen] = useState('none')
+  const [results, setResults] = useState<string[]>([])
+  const [revision, setRevision] = useState(0)
+  return <>
+    <div style={{ position: 'relative', zIndex: 1000, background: 'white' }}>
+      {['none', 'widget', 'admin'].map(name => <button key={name} onClick={() => setScreen(name)}>Test {name}</button>)}
+      <button onClick={() => setRevision(n => n + 1)}>Parent render</button>
+      <span>{revision}</span><output data-testid="results">{JSON.stringify(results)}</output>
+    </div>
+    {screen === 'admin' && <AdminPage />}
+    {screen === 'widget' && <CloudinaryUploadWidget options={productUploadOptions} onSuccess={result => setResults(prev => [...prev, result.info.secure_url])}>
+      Open upload
+    </CloudinaryUploadWidget>}
+  </>
+}

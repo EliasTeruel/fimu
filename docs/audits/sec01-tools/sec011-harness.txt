@@ -1,0 +1,35 @@
+'use client'
+
+// Test route copied ONLY to the ignored validation tree. Never a production route.
+import { useState } from 'react'
+import CarritoPage from '@/app/carrito/page'
+import VentasAdminPage from '@/app/admin/ventas/page'
+import ProductoModal from '@/app/components/ProductoModal'
+import ReservaConfig from '@/app/components/ReservaConfig'
+
+const products = [
+  { id: 91001, nombre: 'Fixture A', descripcion: 'Synthetic A', precio: 100, stock: 1, estado: 'disponible', imagenUrl: '/file.svg', imagenes: [{ id: 2, url: '/window.svg', esPrincipal: false, orden: 2 }, { id: 1, url: '/file.svg', esPrincipal: true, orden: 1 }] },
+  { id: 91002, nombre: 'Fixture B', descripcion: 'Synthetic B', precio: 200, stock: 1, estado: 'disponible', imagenUrl: '/globe.svg', imagenes: [] },
+]
+
+export default function Harness() {
+  const [screen, setScreen] = useState('none')
+  const [product, setProduct] = useState(products[0])
+  const [open, setOpen] = useState(true)
+  const [revision, setRevision] = useState(0)
+  return <>
+    <div data-testid="harness" style={{ position: 'fixed', top: 0, zIndex: 1000, background: 'white' }}>
+      {['none', 'modal', 'cart', 'sales', 'config'].map(name => <button key={name} onClick={() => setScreen(name)}>{`Test ${name}`}</button>)}
+      <button onClick={() => setProduct(products[0])}>Product A</button>
+      <button onClick={() => setProduct(products[1])}>Product B</button>
+      <button onClick={() => setProduct({ ...products[1], nombre: 'Fixture B updated' })}>Update B prop</button>
+      <button onClick={() => setOpen(value => !value)}>Toggle modal</button>
+      <button onClick={() => setRevision(value => value + 1)}>Parent render</button>
+      <span>{revision}</span>
+    </div>
+    {screen === 'modal' && <ProductoModal producto={product} isOpen={open} onClose={() => setOpen(false)} />}
+    {screen === 'cart' && <CarritoPage />}
+    {screen === 'sales' && <VentasAdminPage />}
+    {screen === 'config' && <ReservaConfig />}
+  </>
+}

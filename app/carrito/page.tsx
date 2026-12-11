@@ -56,7 +56,7 @@ interface CarritoItem {
 }
 
 export default function CarritoPage() {
-  const supabase = createClient()
+  const [supabase] = useState(createClient)
   
   // ============================================================================
   // ESTADOS
@@ -97,6 +97,49 @@ export default function CarritoPage() {
     getSessionId().then(setSessionId).catch(error => console.error('Error al iniciar carrito:', error))
   }, [])
 
+  const cargarCarrito = useCallback(() => {
+    if (!sessionId) {
+      return Promise.resolve()
+    }
+
+    const readItems = async () => {
+      // Verificar si el usuario está logueado en tiempo real
+      const { data: { user } } = await supabase.auth.getUser()
+      let url = `/api/carrito?sessionId=${sessionId}`
+
+      if (user) {
+        // Usuario logueado - buscar por usuarioId
+        const resUsuario = await fetch(`/api/usuarios?supabaseId=${user.id}`)
+        if (resUsuario.ok) {
+          const usuario = await resUsuario.json()
+          if (usuario && usuario.id) {
+            url = `/api/carrito?usuarioId=${usuario.id}`
+          }
+        }
+      }
+
+      const response = await fetch(url)
+      const data = await response.json()
+
+      return data
+    }
+
+    return readItems().then(data => {
+      // Si hay un error en el API, data será un objeto con error, no un array
+      if (Array.isArray(data)) {
+        setItems(data)
+      } else {
+        console.error('❌ Error del API:', data)
+        setItems([])
+      }
+    }).catch(error => {
+      console.error('❌ Error al cargar carrito:', error)
+      setItems([])
+    }).finally(() => {
+      setCargando(false)
+    })
+  }, [sessionId, supabase])
+
   // Verificar si el usuario está logueado y obtener sus datos
   useEffect(() => {
     async function verificarUsuario() {
@@ -131,8 +174,7 @@ export default function CarritoPage() {
                   })
                 })
                 if (resMigrar.ok) {
-                  const dataMigrar = await resMigrar.json()
-                  console.log('✅ Carrito migrado:', dataMigrar)
+                  await resMigrar.json()
                   // Recargar carrito después de migrar
                   cargarCarrito()
                 }
@@ -152,55 +194,7 @@ export default function CarritoPage() {
     }
     
     verificarUsuario()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [supabase, sessionId])
-
-  const cargarCarrito = useCallback(async () => {
-    if (!sessionId) {
-      console.log('⚠️ No hay sessionId, no se puede cargar carrito')
-      return
-    }
-    
-    try {
-      // Verificar si el usuario está logueado en tiempo real
-      const { data: { user } } = await supabase.auth.getUser()
-      let url = `/api/carrito?sessionId=${sessionId}`
-      
-      if (user) {
-        // Usuario logueado - buscar por usuarioId
-        const resUsuario = await fetch(`/api/usuarios?supabaseId=${user.id}`)
-        if (resUsuario.ok) {
-          const usuario = await resUsuario.json()
-          if (usuario && usuario.id) {
-            url = `/api/carrito?usuarioId=${usuario.id}`
-            console.log('👤 Cargando carrito por usuarioId:', usuario.id)
-          }
-        }
-      } else {
-        console.log('👤 Cargando carrito por sessionId:', sessionId)
-      }
-      
-      console.log('📡 Fetching:', url)
-      const response = await fetch(url)
-      const data = await response.json()
-      
-      console.log('📦 Carrito recibido:', data)
-      
-      // Si hay un error en el API, data será un objeto con error, no un array
-      if (Array.isArray(data)) {
-        setItems(data)
-        console.log(`✅ ${data.length} items cargados en el carrito`)
-      } else {
-        console.error('❌ Error del API:', data)
-        setItems([])
-      }
-    } catch (error) {
-      console.error('❌ Error al cargar carrito:', error)
-      setItems([])
-    } finally {
-      setCargando(false)
-    }
-  }, [sessionId, supabase])
+  }, [supabase, sessionId, cargarCarrito])
 
   useEffect(() => {
     if (sessionId) {
@@ -407,11 +401,6 @@ export default function CarritoPage() {
           return
         }
 
-        console.log('📦 Reserva actualizada:', {
-          nuevos: dataReserva.productosNuevos,
-          extendidos: dataReserva.productosExtendidos,
-          total: dataReserva.productosReservados
-        })
       }
 
       // 2. Enviar notificación por WhatsApp (con TODOS los productos)
@@ -537,14 +526,6 @@ export default function CarritoPage() {
                 // 🔑 CLAVE: Determinar si este item pertenece a OTRO usuario
                 const reservadoPorOtro = esDeOtroUsuario(item)
                 
-                console.log(`🎨 Renderizando item ${item.id}:`, {
-                  productoId: item.producto.id,
-                  nombre: item.producto.nombre,
-                  estado: item.producto.estado,
-                  itemSessionId: item.sessionId,
-                  itemUsuarioId: item.usuarioId,
-                  reservadoPorOtro
-                })
                 
                 return (
                 <div

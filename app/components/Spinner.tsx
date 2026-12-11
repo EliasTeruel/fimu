@@ -17,7 +17,7 @@ export default function Spinner({
 
   return (
     <div
-      className={`${sizeClasses[size]} border-transparent animate-spin ${className}`}
+      className={`${sizeClasses[size]} border-transparent animate-spin motion-reduce:animate-none ${className}`}
       style={{ 
         borderColor: '#E5E5E5',
         borderTopColor: color,

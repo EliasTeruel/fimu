@@ -40,10 +40,11 @@ async function main() {
       return
     }
     const { PrismaClient } = require('@prisma/client')
+    const { createPrismaAdapter } = require('../lib/prisma-adapter.cjs')
     const url = new URL(process.env.DATABASE_URL)
     url.searchParams.set('connect_timeout', '10')
     url.searchParams.set('pool_timeout', '10')
-    prisma = new PrismaClient({ log: [], datasources: { db: { url: url.toString() } } })
+    prisma = new PrismaClient({ log: [], adapter: createPrismaAdapter(url.toString()) })
     await prisma.$queryRaw`SELECT 1`
     console.log('PostgreSQL: conexion correcta (SELECT 1)')
     const [admins, users] = await Promise.all([

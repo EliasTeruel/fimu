@@ -26,6 +26,12 @@ function fixture({ user = null, admin = false, token = 'a'.repeat(64), authError
   }
   prisma.$transaction = async callback => callback(prisma)
   const mocks = {
+    // Unit tests need only the JSON-null sentinel; importing the generated client
+    // would try to discover .env even though the database boundary is mocked.
+    '@prisma/client': {
+      Prisma: { DbNull: Object.freeze({ syntheticPrismaDbNull: true }) },
+      PrismaClient: class { constructor() { throw new Error('Real PrismaClient forbidden in unit tests') } },
+    },
     '@/lib/prisma': { prisma },
     '@/lib/supabase/server': { createClient: async () => ({ auth: { getUser: async () => ({ data: { user }, error: authError }) } }) },
     'next/headers': { cookies: async () => ({

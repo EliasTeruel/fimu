@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "dev:clean": "taskkill /F /IM node.exe 2>nul & next dev",
+    "dev:clean": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
@@ -22,29 +22,36 @@
   },
   "dependencies": {
     "@js-temporal/polyfill": "0.5.1",
-    "@prisma/client": "^6.19.0",
+    "@prisma/client": "7.10.1",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.81.1",
     "dotenv": "^17.2.3",
-    "next": "16.0.7",
-    "next-cloudinary": "^6.17.5",
+    "next": "16.4.3",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-easy-crop": "^5.5.6",
     "react-image-crop": "^11.0.10",
-    "twilio": "^5.10.6"
+    "twilio": "^5.10.6",
+    "@prisma/adapter-pg": "7.10.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@electric-sql/pglite": "0.5.11",
+    "@playwright/test": "^1.64.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/react-easy-crop": "^1.16.0",
     "eslint": "^9",
-    "eslint-config-next": "16.0.3",
-    "prisma": "^6.19.0",
+    "eslint-config-next": "16.4.3",
+    "prisma": "7.10.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "web-vitals": "^6.2.3"
+  },
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
   }
 }

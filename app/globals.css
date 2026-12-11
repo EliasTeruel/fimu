@@ -32,15 +32,44 @@ body {
   font-family: var(--font-body), Arial, Helvetica, sans-serif;
 }
 
-/* Clases de tipografía */
-.font-title {
-  font-family: var(--font-title), Impact, Arial Black, sans-serif;
+/* Alias conservados para los componentes existentes. */
+h1, h2, h3, h4, h5, h6,
+.font-heading, .font-title,
+:is(h1, h2, h3, h4, h5, h6).font-body {
+  font-family: var(--font-heading), Arial, sans-serif;
 }
 
-.font-body {
-  font-family: var(--font-body), Arial, sans-serif;
+/* Los precios con ambas clases y los controles utilizan Inter. */
+.font-body,
+nav, button, input, select, textarea,
+button.font-title, a.font-title, label.font-title,
+nav .font-title:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6) {
+  font-family: var(--font-body), Arial, Helvetica, sans-serif;
 }
 
-.font-accent {
-  font-family: var(--font-accent), cursive, serif;
+.font-decorative, .font-accent {
+  font-family: var(--font-decorative), cursive, serif;
+}
+
+/* Shared loading/data reservation: price (up to two lines) and sold badge.
+   A minimum, not a fixed height: exceptional content can still grow. */
+.product-price-slot {
+  min-height: 90px;
+  align-content: flex-start;
+}
+@media (min-width: 375px) {
+  .product-price-slot { min-height: 62px; }
+}
+@media (min-width: 1280px) {
+  .product-price-slot { min-height: 28px; }
+}
+
+.product-card-trigger:focus-visible {
+  outline: 3px solid #000;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px #fff;
+}
+.catalog-control:focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 3px;
 }

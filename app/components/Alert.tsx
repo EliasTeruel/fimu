@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useId } from 'react'
+import { useNativeDialog } from '../hooks/useNativeDialog'
 
 interface AlertProps {
   title?: string
@@ -10,13 +11,9 @@ interface AlertProps {
 }
 
 export default function Alert({ title, message, type = 'info', onClose }: AlertProps) {
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', handleEscape)
-    return () => window.removeEventListener('keydown', handleEscape)
-  }, [onClose])
+  const dialogRef = useNativeDialog()
+  const titleId = useId()
+  const messageId = useId()
 
   const colors = {
     info: { bg: '#D1ECFF', border: '#5E18EB', text: '#1F0354' },
@@ -28,22 +25,26 @@ export default function Alert({ title, message, type = 'info', onClose }: AlertP
   const color = colors[type]
 
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      aria-describedby={messageId}
+      onCancel={(event) => { event.preventDefault(); onClose() }}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-transparent p-4 open:flex items-center justify-center"
       style={{ backgroundColor: 'rgba(31, 3, 84, 0.75)' }}
-      onClick={onClose}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose() }}
     >
       <div 
-        className="bg-white rounded-lg shadow-2xl max-w-md w-full p-6 border-2 animate-scale-in"
+        className="bg-white rounded-lg shadow-2xl max-w-md w-full p-6 max-h-full overflow-y-auto border-2 animate-scale-in"
         style={{ borderColor: color.border, backgroundColor: color.bg }}
         onClick={(e) => e.stopPropagation()}
       >
-        {title && (
-          <h3 className="text-xl font-bold mb-3" style={{ color: color.text }}>
-            {title}
+        {(
+          <h3 id={titleId} className="text-xl font-bold mb-3" style={{ color: color.text }}>
+            {title || (type === 'error' ? 'No se pudo completar la solicitud' : type === 'success' ? 'Listo' : 'Aviso')}
           </h3>
         )}
-        <p className="text-base mb-6" style={{ color: color.text }}>
+        <p id={messageId} className="text-base mb-6 whitespace-pre-wrap break-words" style={{ color: color.text }}>
           {message}
         </p>
         <button
@@ -69,6 +70,6 @@ export default function Alert({ title, message, type = 'info', onClose }: AlertP
           animation: scale-in 0.2s ease-out;
         }
       `}</style>
-    </div>
+    </dialog>
   )
 }

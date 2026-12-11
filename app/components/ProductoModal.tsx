@@ -1,14 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import ReservaClock from './ReservaClock'
 import type { ReservationTiming } from '@/lib/reserva-policy'
-import Image from 'next/image'
 import Spinner from './Spinner'
 import Alert from './Alert'
 import { getSessionId } from '@/lib/session'
-import { createClient } from '@/lib/supabase/client'
-import { CloudinaryPresets } from '@/lib/cloudinary-utils'
+import { productModalImage } from '@/lib/cloudinary-utils'
 
 interface ProductoImagen {
   id: number
@@ -39,86 +37,246 @@ interface ProductoModalProps {
   onClose: () => void
 }
 
+const PLACEHOLDER = '/product-placeholder.svg'
+
+// A keyed instance owns one image attempt; late events cannot settle another image.
+function ImagenModal({ url, nombre, zoom = false }: { url?: string; nombre: string; zoom?: boolean }) {
+  const frame = useRef<HTMLDivElement>(null)
+  const [box, setBox] = useState<{ width: number; height: number; dpr: number } | null>(null)
+  useEffect(() => {
+    const element = frame.current
+    if (!element) return
+    const measure = () => {
+      const { width, height } = element.getBoundingClientRect()
+      const padding = zoom ? 0 : 32
+      if (width <= padding || height <= padding) return
+      const next = { width: width - padding, height: height - padding, dpr: window.devicePixelRatio || 1 }
+      setBox(old => old?.width === next.width && old.height === next.height && old.dpr === next.dpr ? old : next)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    window.addEventListener('resize', measure)
+    return () => { observer.disconnect(); window.removeEventListener('resize', measure) }
+  }, [zoom])
+  const [estado, setEstado] = useState<'foto' | 'placeholder' | 'texto'>(
+    url?.trim() && url !== PLACEHOLDER ? 'foto' : 'placeholder'
+  )
+  const [cargando, setCargando] = useState(true)
+  const descripcion = `Sin fotografía disponible de ${nombre}`
+
+  return (
+    <div ref={frame} style={{ position: 'absolute', inset: 0 }}>
+      {cargando && (
+        <div role="status" aria-label="Cargando imagen" className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
+          <Spinner size="lg" color="#000000" />
+        </div>
+      )}
+      {estado === 'texto' ? (
+        <div role="img" aria-label={descripcion} className="absolute inset-0 flex items-center justify-center p-4 text-gray-600">
+          Sin fotografía disponible
+        </div>
+      ) : (estado !== 'foto' || box) ? (
+        // Native img requests exactly the measured Cloudinary variant, without a second optimizer.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={estado}
+          src={estado === 'foto' ? productModalImage(url!, box!.width, box!.height, box!.dpr, zoom) : PLACEHOLDER}
+          alt={estado === 'foto' ? nombre : descripcion}
+          className={zoom ? 'object-contain' : 'object-contain p-4'}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+          loading="lazy"
+          onLoad={() => setCargando(false)}
+          onError={() => {
+            setCargando(false)
+            setEstado(estado === 'foto' ? 'placeholder' : 'texto')
+          }}
+        />
+      ) : null}
+    </div>
+  )
+}
+
 export default function ProductoModal({ producto: initialProduct, isOpen, onClose }: ProductoModalProps) {
   const [producto, setProducto] = useState(initialProduct)
+  const [source, setSource] = useState({ producto: initialProduct, isOpen })
+  const [yaEnCarrito, setYaEnCarrito] = useState(false)
   useEffect(() => {
-    setProducto(initialProduct)
     if (!isOpen) return
-    const controller = new AbortController()
-    const refresh = () => fetch(`/api/productos/${initialProduct.id}`, { cache: 'no-store', signal: controller.signal }).then(async r => { if (r.ok) setProducto(await r.json()) }).catch(() => {})
+    let stopped = false
+    let controller: AbortController | null = null
+    let timer: number | undefined
+    let refreshOnReturn = false
+    let detailLoaded = false
+    let sessionReady = false
+    const clearTimer = () => {
+      window.clearTimeout(timer)
+      timer = undefined
+    }
+    const refresh = async () => {
+      if (stopped || document.hidden || controller) return
+      clearTimer()
+      const request = new AbortController()
+      controller = request
+      const active = () => !stopped && !request.signal.aborted && !document.hidden
+      try {
+        const suffix = detailLoaded ? '/disponibilidad' : ''
+        const response = await fetch(`/api/productos/${initialProduct.id}${suffix}`, { cache: 'no-store', signal: request.signal })
+        if (response.ok) {
+          const data = await response.json()
+          if (active() && data.id === initialProduct.id) {
+            if (detailLoaded) {
+              setProducto(current => ({ ...current, estado: data.estado, precio: data.precio,
+                stock: data.stock, reservaTiempo: data.reservaTiempo }))
+            } else {
+              setProducto(data)
+              detailLoaded = true
+            }
+          }
+        } else if (response.status === 404 && active()) {
+          // A deleted product must not remain actionable while the dialog is open.
+          setProducto(current => ({ ...current, estado: 'no-disponible', reservaTiempo: null }))
+        }
+      } catch { /* Keep the last detail on failure; retry after the normal delay. */ }
+      try {
+        if (active()) {
+          if (!sessionReady) {
+            await getSessionId()
+            sessionReady = true
+          }
+          if (active()) {
+            const response = await fetch(`/api/carrito/estado/${initialProduct.id}`, { cache: 'no-store', signal: request.signal })
+            if (response.ok) {
+              const data = await response.json()
+              if (active() && typeof data.enCarrito === 'boolean') setYaEnCarrito(data.enCarrito)
+            } else if ((response.status === 401 || response.status === 403) && active()) {
+              setYaEnCarrito(false)
+              if (response.status === 401) sessionReady = false
+            }
+          }
+        }
+      } catch { /* A private-cart failure must not discard public availability. */ }
+      finally {
+        controller = null
+        if (!stopped && !document.hidden) {
+          if (refreshOnReturn) {
+            refreshOnReturn = false
+            void refresh()
+          } else {
+            timer = window.setTimeout(() => { void refresh() }, 10000)
+          }
+        }
+      }
+    }
+    const onVisibilityChange = () => {
+      clearTimer()
+      if (document.hidden) {
+        refreshOnReturn = false
+        controller?.abort()
+      } else if (controller) {
+        // Wait for the aborted request to settle before starting another.
+        refreshOnReturn = true
+      } else {
+        void refresh()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
     void refresh()
-    const timer = setInterval(refresh, 10000)
-    return () => { controller.abort(); clearInterval(timer) }
+    return () => {
+      stopped = true
+      clearTimer()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      controller?.abort()
+    }
   }, [initialProduct, isOpen])
   const [imagenActual, setImagenActual] = useState(0)
   const [touchStart, setTouchStart] = useState<number | null>(null)
   const [touchEnd, setTouchEnd] = useState<number | null>(null)
   const [agregando, setAgregando] = useState(false)
-  const [imagenesCargadas, setImagenesCargadas] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   const [alertConfig, setAlertConfig] = useState<{ show: boolean; message: string; type: 'info' | 'success' | 'error' | 'warning'; title?: string } | null>(null)
-  const [yaEnCarrito, setYaEnCarrito] = useState(false)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const zoomTriggerRef = useRef<HTMLButtonElement>(null)
+  const alertRef = useRef<HTMLDivElement>(null)
+  const focusBeforeAlert = useRef<HTMLElement | null>(null)
+  const previousLayer = useRef<'detail' | 'zoom' | 'alert'>('detail')
+  const actionGeneration = useRef(0)
+  const alertVisible = !!alertConfig?.show
+
+  useEffect(() => {
+    // A completed POST still belongs to its original product, even after closing.
+    const generation = actionGeneration.current
+    return () => { actionGeneration.current = generation + 1 }
+  }, [isOpen, initialProduct.id])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const dialog = dialogRef.current
+    if (!dialog) return
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const bodyOverflow = document.body.style.overflow
+    const htmlOverflow = document.documentElement.style.overflow
+    dialog.showModal()
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+    return () => {
+      dialog.close()
+      document.body.style.overflow = bodyOverflow
+      document.documentElement.style.overflow = htmlOverflow
+      previousLayer.current = 'detail'
+      focusBeforeAlert.current = null
+      if (opener?.isConnected) opener.focus({ preventScroll: true })
+    }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const layer = alertVisible ? 'alert' : fullscreen ? 'zoom' : 'detail'
+    if (layer === 'alert') {
+      alertRef.current?.querySelector('button')?.focus({ preventScroll: true })
+    } else if (previousLayer.current === 'alert' && focusBeforeAlert.current?.isConnected) {
+      focusBeforeAlert.current.focus({ preventScroll: true })
+    } else if (previousLayer.current === 'zoom' && layer === 'detail') {
+      zoomTriggerRef.current?.focus({ preventScroll: true })
+    } else {
+      dialogRef.current?.querySelector<HTMLButtonElement>('[data-modal-close]')?.focus({ preventScroll: true })
+    }
+    previousLayer.current = layer
+  }, [isOpen, fullscreen, alertVisible])
 
   // Distancia mínima para considerar un swipe
   const minSwipeDistance = 50
 
-  // Reset carga de imágenes al cambiar producto
-  useEffect(() => {
-    setImagenesCargadas(false)
-    setImagenActual(0)
-    setYaEnCarrito(false) // Reset estado del carrito
-  }, [producto.id])
-
-  // Verificar si el producto ya está en el carrito
-  useEffect(() => {
-    const verificarEnCarrito = async () => {
-      try {
-        const sessionId = await getSessionId()
-        const supabase = createClient()
-        const { data: { user } } = await supabase.auth.getUser()
-        
-        let url = `/api/carrito?sessionId=${sessionId}`
-        
-        if (user) {
-          const resUsuario = await fetch(`/api/usuarios?supabaseId=${user.id}`)
-          if (resUsuario.ok) {
-            const usuario = await resUsuario.json()
-            if (usuario?.id) {
-              url = `/api/carrito?usuarioId=${usuario.id}`
-            }
-          }
-        }
-        
-        const response = await fetch(url)
-        if (response.ok) {
-          const carrito = await response.json()
-          const estaEnCarrito = Array.isArray(carrito) && carrito.some(item => item.productoId === producto.id)
-          setYaEnCarrito(estaEnCarrito)
-        }
-      } catch (error) {
-        console.error('Error verificando carrito:', error)
-      }
+  // Adjust this component before committing children with a different product.
+  // The source guard settles on the next render; polling does not change it.
+  if (source.producto !== initialProduct || source.isOpen !== isOpen) {
+    setSource({ producto: initialProduct, isOpen })
+    setProducto(initialProduct)
+    if (source.isOpen !== isOpen || source.producto.id !== initialProduct.id) {
+      setFullscreen(false)
+      setAlertConfig(null)
+      setAgregando(false)
     }
-    
-    if (isOpen) {
-      verificarEnCarrito()
+    if (source.producto.id !== initialProduct.id) {
+      setImagenActual(0)
+      setYaEnCarrito(false)
     }
-  }, [isOpen, producto.id])
+  }
 
   if (!isOpen) return null
 
   // Obtener imágenes ordenadas o usar imagenUrl como fallback
   const imagenes = producto.imagenes && producto.imagenes.length > 0
-    ? producto.imagenes.sort((a, b) => a.orden - b.orden)
+    ? [...producto.imagenes].sort((a, b) => a.orden - b.orden)
     : producto.imagenUrl
     ? [{ id: 0, url: producto.imagenUrl, esPrincipal: true, orden: 0 }]
     : []
 
-  console.log('Modal - Producto:', producto)
-  console.log('Modal - Imágenes procesadas:', imagenes)
-  console.log('Modal - Total de imágenes:', imagenes.length)
+  if (imagenActual !== 0 && imagenActual >= imagenes.length) setImagenActual(0)
 
   const handleAgregarCarrito = async () => {
+    const generation = actionGeneration.current
+    const active = () => generation === actionGeneration.current
     // Verificar estado del producto
     if (producto.estado === 'reservado') {
       setAlertConfig({ show: true, message: 'Este producto está reservado por otro comprador', type: 'warning' })
@@ -133,40 +291,12 @@ export default function ProductoModal({ producto: initialProduct, isOpen, onClos
     setAgregando(true)
 
     try {
-      const sessionId = await getSessionId()
-      
-      // Verificar si el usuario está logueado
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      
-      let usuarioId = null
-      if (user) {
-        // Buscar el usuario en la base de datos por supabaseId
-        const responseUsuario = await fetch(`/api/usuarios?supabaseId=${user.id}`)
-        if (responseUsuario.ok) {
-          const dataUsuario = await responseUsuario.json()
-          if (dataUsuario) {
-            usuarioId = dataUsuario.id
-          }
-        }
-      }
-
-      const body: {
-        productoId: number;
-        cantidad: number;
-        sessionId?: string;
-        usuarioId?: number;
-      } = {
+      await getSessionId()
+      if (!active()) return
+      const body = {
         productoId: producto.id,
         cantidad: 1, // Siempre 1 unidad
-        sessionId: sessionId || undefined // Evitar enviar string vacío
       }
-      
-      if (usuarioId) {
-        body.usuarioId = usuarioId
-      }
-
-      console.log('📦 Agregando al carrito:', body) // Debug
 
       const response = await fetch('/api/carrito', {
         method: 'POST',
@@ -174,9 +304,11 @@ export default function ProductoModal({ producto: initialProduct, isOpen, onClos
         body: JSON.stringify(body)
       })
 
+      if (!active()) return
+
       if (!response.ok) {
         const error = await response.json()
-        console.error('❌ Error del servidor:', error) // Debug
+        if (!active()) return
         
         // Si el producto ya está en el carrito, actualizar el estado
         if (error.yaEnCarrito) {
@@ -192,18 +324,22 @@ export default function ProductoModal({ producto: initialProduct, isOpen, onClos
       setAlertConfig({ show: true, message: `✅ ${producto.nombre} agregado al carrito`, type: 'success' })
       onClose()
     } catch (error) {
-      console.error('Error al agregar al carrito:', error)
-      setAlertConfig({ show: true, message: 'Error al agregar al carrito', type: 'error' })
+      if (active()) {
+        console.error('Error al agregar al carrito:', error)
+        setAlertConfig({ show: true, message: 'Error al agregar al carrito', type: 'error' })
+      }
     } finally {
-      setAgregando(false)
+      if (active()) setAgregando(false)
     }
   }
 
   const siguienteImagen = () => {
+    if (imagenes.length < 2) return
     setImagenActual((prev) => (prev + 1) % imagenes.length)
   }
 
   const anteriorImagen = () => {
+    if (imagenes.length < 2) return
     setImagenActual((prev) => (prev - 1 + imagenes.length) % imagenes.length)
   }
 
@@ -231,11 +367,50 @@ export default function ProductoModal({ producto: initialProduct, isOpen, onClos
     }
   }
 
+  const closeTopLayer = () => {
+    if (alertVisible) setAlertConfig(null)
+    else if (fullscreen) setFullscreen(false)
+    else onClose()
+  }
+
   return (
-    <>
+    <dialog
+      ref={dialogRef}
+      aria-label={fullscreen ? `Vista ampliada de ${producto.nombre}` : producto.nombre}
+      aria-modal="true"
+      className="m-0 p-0 border-0 bg-transparent max-w-none max-h-none w-full h-full"
+      onFocusCapture={(event) => {
+        if (!alertVisible && event.target instanceof HTMLElement) focusBeforeAlert.current = event.target
+      }}
+      onCancel={(event) => { event.preventDefault(); closeTopLayer() }}
+      onKeyDownCapture={(event) => {
+        if (event.key === 'Tab') {
+          const layer = alertVisible ? alertRef.current : dialogRef.current
+          const controls = Array.from(layer?.querySelectorAll<HTMLElement>(
+            'button, a[href], input, select, textarea, [tabindex]'
+          ) ?? []).filter(element => element.tabIndex >= 0 &&
+            !element.matches(':disabled') && !element.closest('[inert]') && element.getClientRects().length > 0)
+          const first = controls[0]
+          const last = controls[controls.length - 1]
+          const active = document.activeElement
+          if (first && last && (!layer?.contains(active) ||
+            (event.shiftKey ? active === first : active === last))) {
+            event.preventDefault()
+            const next = event.shiftKey ? last : first
+            next.focus()
+          }
+        }
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          event.stopPropagation()
+          closeTopLayer()
+        }
+      }}
+    >
       {/* Modal principal */}
       {!fullscreen && (
         <div
+          inert={alertVisible}
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ backgroundColor: 'rgba(0, 0, 0, 0.75)' }}
           onClick={onClose}
@@ -248,53 +423,52 @@ export default function ProductoModal({ producto: initialProduct, isOpen, onClos
         <div className="sticky top-0 z-10 flex justify-between items-center p-4 border-b-4 border-black bg-white">
           <h2 className="text-xl font-bold font-title uppercase tracking-wide text-black">{producto.nombre}</h2>
           <button
+            type="button"
+            data-modal-close
+            aria-label="Cerrar ficha de producto"
             onClick={onClose}
-            className="text-3xl font-bold hover:opacity-60 transition-opacity text-black"
+            className="w-11 h-11 text-3xl font-bold hover:opacity-60 transition-opacity text-black"
           >
             ×
           </button>
         </div>
 
         {/* Carrusel de Imágenes */}
-        {imagenes.length > 0 && (
+        {(
           <div 
             className="relative bg-gray-50" 
             onTouchStart={onTouchStart}
             onTouchMove={onTouchMove}
             onTouchEnd={onTouchEnd}
           >
-            {!imagenesCargadas && (
-              <div className="absolute inset-0 flex items-center justify-center z-10">
-                <Spinner size="lg" color="#000000" />
-              </div>
-            )}
-            <div 
-              className="relative h-80 w-full cursor-zoom-in" 
-              onClick={() => setFullscreen(true)}
+            <button
+              ref={zoomTriggerRef}
+              type="button"
+              aria-label={`Ampliar imagen de ${producto.nombre}`}
+              disabled={!imagenes[imagenActual]?.url}
+              className="relative block p-0 border-0 bg-transparent h-80 w-full cursor-zoom-in"
+              onClick={() => { if (imagenes[imagenActual]?.url) setFullscreen(true) }}
               title="Click para ver en pantalla completa"
             >
-              <Image
-                src={CloudinaryPresets.productModal(imagenes[imagenActual].url)}
-                alt={producto.nombre}
-                fill
-                className="object-contain p-4"
-                sizes="(max-width: 768px) 100vw, 50vw"
-                loading="lazy"
-                onLoadingComplete={() => setImagenesCargadas(true)}
-                unoptimized
+              <ImagenModal
+                key={JSON.stringify([producto.id, imagenActual, imagenes[imagenActual]?.url])}
+                url={imagenes[imagenActual]?.url}
+                nombre={producto.nombre}
               />
-            </div>
+            </button>
 
             {/* Controles del carrusel */}
             {imagenes.length > 1 && (
               <>
                 <button
+                  aria-label="Imagen anterior"
                   onClick={anteriorImagen}
                   className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center font-bold text-xl hover:bg-gray-700 transition-colors bg-black text-white"
                 >
                   ‹
                 </button>
                 <button
+                  aria-label="Imagen siguiente"
                   onClick={siguienteImagen}
                   className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center font-bold text-xl hover:bg-gray-700 transition-colors bg-black text-white"
                 >
@@ -307,12 +481,13 @@ export default function ProductoModal({ producto: initialProduct, isOpen, onClos
                     <button
                       key={index}
                       onClick={() => setImagenActual(index)}
-                      className="h-2 transition-all"
+                      className="h-6 transition-all border-2 border-black"
                       style={{
-                        backgroundColor: index === imagenActual ? '#000000' : '#CCCCCC',
-                        width: index === imagenActual ? '24px' : '8px'
+                        backgroundColor: index === imagenActual ? '#000000' : '#FFFFFF',
+                        width: '24px'
                       }}
                       aria-label={`Ir a imagen ${index + 1}`}
+                      aria-current={index === imagenActual ? 'true' : undefined}
                     />
                   ))}
                 </div>
@@ -423,6 +598,7 @@ export default function ProductoModal({ producto: initialProduct, isOpen, onClos
              yaEnCarrito ? '✓ Ya en tu Carrito' :
              producto.estado === 'reservado' ? '⏱️ Producto Reservado' :
              producto.estado === 'vendido' ? '✅ Ya Vendido' :
+             producto.estado === 'no-disponible' ? 'Producto no disponible' :
              '🛒 Agregar al Carrito'}
           </button>
         </div>
@@ -433,11 +609,15 @@ export default function ProductoModal({ producto: initialProduct, isOpen, onClos
       {/* Modal de pantalla completa */}
       {fullscreen && (
         <div 
+          inert={alertVisible}
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black"
           onClick={() => setFullscreen(false)}
         >
           {/* Botón cerrar */}
           <button
+            type="button"
+            data-modal-close
+            aria-label="Cerrar vista ampliada"
             onClick={() => setFullscreen(false)}
             className="absolute top-4 right-4 z-10 w-12 h-12 flex items-center justify-center text-3xl font-bold hover:bg-gray-700 transition-colors bg-black text-white"
           >
@@ -459,14 +639,11 @@ export default function ProductoModal({ producto: initialProduct, isOpen, onClos
             onTouchMove={onTouchMove}
             onTouchEnd={onTouchEnd}
           >
-            <Image
-              src={imagenes[imagenActual].url}
-              alt={producto.nombre}
-              fill
-              className="object-contain"
-              sizes="100vw"
-              quality={100}
-              unoptimized
+            <ImagenModal
+              key={JSON.stringify([producto.id, imagenActual, imagenes[imagenActual]?.url])}
+              url={imagenes[imagenActual]?.url}
+              nombre={producto.nombre}
+              zoom
             />
           </div>
 
@@ -474,6 +651,7 @@ export default function ProductoModal({ producto: initialProduct, isOpen, onClos
           {imagenes.length > 1 && (
             <>
               <button
+                aria-label="Imagen anterior"
                 onClick={(e) => {
                   e.stopPropagation()
                   anteriorImagen()
@@ -483,6 +661,7 @@ export default function ProductoModal({ producto: initialProduct, isOpen, onClos
                 ‹
               </button>
               <button
+                aria-label="Imagen siguiente"
                 onClick={(e) => {
                   e.stopPropagation()
                   siguienteImagen()
@@ -501,12 +680,13 @@ export default function ProductoModal({ producto: initialProduct, isOpen, onClos
                       e.stopPropagation()
                       setImagenActual(index)
                     }}
-                    className="h-3 transition-all"
+                    className="h-6 transition-all border-2 border-white"
                     style={{
-                      backgroundColor: index === imagenActual ? '#FFFFFF' : '#666666',
-                      width: index === imagenActual ? '32px' : '12px'
+                      backgroundColor: index === imagenActual ? '#FFFFFF' : '#000000',
+                      width: '24px'
                     }}
                     aria-label={`Ir a imagen ${index + 1}`}
+                    aria-current={index === imagenActual ? 'true' : undefined}
                   />
                 ))}
               </div>
@@ -515,19 +695,23 @@ export default function ProductoModal({ producto: initialProduct, isOpen, onClos
 
           {/* Hint de cerrar */}
           <div className="absolute bottom-4 right-4 px-4 py-2 text-sm font-medium z-10 font-body bg-white text-black">
-            Click para cerrar
+            Escape para cerrar
           </div>
         </div>
       )}
 
       {alertConfig?.show && (
-        <Alert
-          title={alertConfig.title}
-          message={alertConfig.message}
-          type={alertConfig.type}
-          onClose={() => setAlertConfig(null)}
-        />
+        <div ref={alertRef} role="alertdialog" aria-modal="true"
+          aria-label={alertConfig.title || alertConfig.message}
+          className="fixed inset-0 z-[70]">
+          <Alert
+            title={alertConfig.title}
+            message={alertConfig.message}
+            type={alertConfig.type}
+            onClose={() => setAlertConfig(null)}
+          />
+        </div>
       )}
-    </>
+    </dialog>
   )
 }

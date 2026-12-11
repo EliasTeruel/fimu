@@ -3,11 +3,12 @@
 // and verify that existing rows were preserved, all under one database transaction.
 require('dotenv').config({ quiet: true })
 const { PrismaClient } = require('@prisma/client')
+const { createPrismaAdapter } = require('../lib/prisma-adapter.cjs')
 const fs = require('node:fs')
 const path = require('node:path')
 const { createHash } = require('node:crypto')
 const { execFileSync } = require('node:child_process')
-const prisma = new PrismaClient({ log: [] })
+const prisma = new PrismaClient({ adapter: createPrismaAdapter(process.env.DATABASE_URL), log: [] })
 const root = path.resolve(__dirname, '..')
 const tables = ['carrito_items', 'configuracion_categorias', 'configuracion_reservas', 'producto_imagenes', 'productos', 'usuarios']
 const hash = data => createHash('sha256').update(data).digest('hex')

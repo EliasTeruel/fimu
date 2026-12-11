@@ -1,7 +1,7 @@
 'use client'
 
 import Link from "next/link"
-import { useEffect, useState, useCallback, useRef } from "react"
+import { useEffect, useState, useCallback } from "react"
 import ProductoModal from "./components/ProductoModal"
 import ProductoSkeleton from "./components/ProductoSkeleton"
 import ProductoCard, { Producto } from "./components/ProductoCard"
@@ -9,160 +9,86 @@ import ProductoGrid from "./components/ProductoGrid"
 import MantenimientoScreen from "./components/MantenimientoScreen"
 import Navbar from "./components/Navbar"
 import Spinner from "./components/Spinner"
+import { useCatalogo, type CatalogoInicial } from "./hooks/useCatalogo"
 import { getSessionId } from "@/lib/session"
 
-// 🔧 CONFIGURACIÓN: Cantidad de productos por página (scroll infinito)
-const PRODUCTOS_POR_PAGINA = 6 // Cambiá este número: 3, 5, 10, 20, etc.
-
 export default function Home() {
-  const [productos, setProductos] = useState<Producto[]>([])
   const [productoSeleccionado, setProductoSeleccionado] = useState<Producto | null>(null)
   const [modalAbierto, setModalAbierto] = useState(false)
   const [cantidadCarrito, setCantidadCarrito] = useState(0)
-  const [cargando, setCargando] = useState(true)
-  const [cargandoMas, setCargandoMas] = useState(false)
-  const [sessionId, setSessionId] = useState<string>('')
-  const [page, setPage] = useState(1)
-  const [hasMore, setHasMore] = useState(true)
-  const observerTarget = useRef<HTMLDivElement>(null)
-  const [categoriaActual, setCategoriaActual] = useState<'fimu' | 'perchero'>('fimu')
+  const [revisionCarrito, setRevisionCarrito] = useState(0)
+  const [categoriaActual, setCategoriaActual] = useState('fimu')
   const [categoriasVisibles, setCategoriasVisibles] = useState<Array<{
     categoria: string
     nombreMostrar: string
     icono: string | null
   }>>([])
   const [categoriasCargadas, setCategoriasCargadas] = useState(false)
+  const [errorCategorias, setErrorCategorias] = useState(false)
+  const [revisionCategorias, setRevisionCategorias] = useState(0)
+  const [catalogoInicial, setCatalogoInicial] = useState<CatalogoInicial | null>(null)
+  const { productos, cargando, cargandoMas, error, observerTarget, reintentar } = useCatalogo(
+    categoriasCargadas && categoriasVisibles.length > 0 ? categoriaActual : null, catalogoInicial
+  )
 
-  // Inicializar sessionId al montar el componente
   useEffect(() => {
-    getSessionId().then(setSessionId).catch(error => console.error('Error al iniciar carrito:', error))
-  }, [])
+    let activo = true
+    const controller = new AbortController()
+    async function cargarContador() {
+      try {
+        const sessionId = await getSessionId()
+        if (!activo) return
+        const res = await fetch(`/api/carrito/count?sessionId=${encodeURIComponent(sessionId)}`, {
+          cache: 'no-store', signal: controller.signal,
+        })
+        if (!res.ok) return
+        const data = await res.json()
+        if (activo) setCantidadCarrito(data.count)
+      } catch {
+        // Keep the last known count; identity is retried by the next cart operation.
+      }
+    }
+    void cargarContador()
+    return () => { activo = false; controller.abort() }
+  }, [revisionCarrito])
 
-  // Cargar categorías visibles
   useEffect(() => {
+    let activo = true
+    const controller = new AbortController()
     async function cargarCategorias() {
       try {
-        const res = await fetch('/api/configuracion/categorias')
-        if (res.ok) {
-          const data = await res.json()
-          const visibles = data.filter((cat: { visible: boolean }) => cat.visible)
-          setCategoriasVisibles(visibles)
-          setCategoriasCargadas(true)
-          // Si la categoría actual no está visible, cambiar a la primera visible
-          if (visibles.length > 0 && !visibles.find((c: { categoria: string }) => c.categoria === categoriaActual)) {
-            setCategoriaActual(visibles[0].categoria)
-          }
-        }
-      } catch (error) {
-        console.error('Error al cargar categorías:', error)
-        setCategoriasCargadas(true)
-      }
-    }
-    cargarCategorias()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  useEffect(() => {
-    async function cargarDatos() {
-      if (!sessionId) return // Esperar a que sessionId esté disponible
-      
-      try {
-        setCargando(true)
-        // Cargar productos y contador en paralelo para ser más rápido
-        const [productosRes, carritoRes] = await Promise.all([
-          fetch(`/api/productos/publico?page=1&limit=${PRODUCTOS_POR_PAGINA}&categoria=${categoriaActual}`, { 
-            cache: 'no-store' // Sin caché para obtener todos los productos
-          }),
-          fetch(`/api/carrito/count?sessionId=${sessionId}`, {
-            cache: 'no-store' // El contador siempre debe ser fresco
-          })
-        ])
-        
-        if (productosRes.ok) {
-          const data = await productosRes.json()
-          setProductos(data.productos)
-          setHasMore(data.pagination.hasMore)
-        }
-        
-        if (carritoRes.ok) {
-          const carritoData = await carritoRes.json()
-          setCantidadCarrito(carritoData.count)
-        }
-      } catch (error) {
-        console.error('Error al cargar datos:', error)
-      } finally {
-        setCargando(false)
-      }
-    }
-    cargarDatos()
-  }, [sessionId, categoriaActual]) // Recargar cuando cambie la categoría
-
-  // Cargar más productos (scroll infinito)
-  const cargarMasProductos = useCallback(async () => {
-    if (cargandoMas || !hasMore) return
-
-    try {
-      setCargandoMas(true)
-      const nextPage = page + 1
-      const res = await fetch(`/api/productos/publico?page=${nextPage}&limit=${PRODUCTOS_POR_PAGINA}&categoria=${categoriaActual}`)
-      
-      if (res.ok) {
+        const res = await fetch('/api/configuracion/categorias?incluirProductos=1', { cache: 'no-store', signal: controller.signal })
+        if (!res.ok) throw new Error('Categories request failed')
         const data = await res.json()
-        setProductos(prev => [...prev, ...data.productos])
-        setPage(nextPage)
-        setHasMore(data.pagination.hasMore)
-      }
-    } catch (error) {
-      console.error('Error al cargar más productos:', error)
-    } finally {
-      setCargandoMas(false)
-    }
-  }, [page, hasMore, cargandoMas, categoriaActual])
-
-  // Intersection Observer para scroll infinito
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      entries => {
-        if (entries[0].isIntersecting && hasMore && !cargandoMas) {
-          cargarMasProductos()
-        }
-      },
-      { threshold: 0.1 }
-    )
-
-    const currentTarget = observerTarget.current
-    if (currentTarget) {
-      observer.observe(currentTarget)
-    }
-
-    return () => {
-      if (currentTarget) {
-        observer.unobserve(currentTarget)
+        const visibles = data.filter((cat: { visible: boolean }) => cat.visible)
+        if (!activo) return
+        const primera = visibles.find((cat: { categoria: string }) => cat.categoria === 'fimu') ?? visibles[0]
+        const pagina = primera?.primeraPagina
+        setCatalogoInicial(Array.isArray(pagina?.productos) && typeof pagina?.pagination?.hasMore === 'boolean'
+          ? { categoria: primera.categoria, productos: pagina.productos, pagination: pagina.pagination } : null)
+        setCategoriasVisibles(visibles)
+        setCategoriaActual(actual => visibles.some((cat: { categoria: string }) => cat.categoria === actual)
+          ? actual : visibles[0]?.categoria ?? 'fimu')
+        setCategoriasCargadas(true)
+        setErrorCategorias(false)
+      } catch {
+        if (activo) setErrorCategorias(true)
       }
     }
-  }, [hasMore, cargandoMas, cargarMasProductos])
+    void cargarCategorias()
+    return () => { activo = false; controller.abort() }
+  }, [revisionCategorias])
 
   const abrirModal = useCallback((producto: Producto) => {
     setProductoSeleccionado(producto)
     setModalAbierto(true)
   }, [])
 
-  const cerrarModal = useCallback(async () => {
+  const cerrarModal = useCallback(() => {
     setModalAbierto(false)
     setProductoSeleccionado(null)
-    // Recargar solo el contador (más rápido que toda la función)
-    if (sessionId) {
-      try {
-        const res = await fetch(`/api/carrito/count?sessionId=${sessionId}`)
-        if (res.ok) {
-          const data = await res.json()
-          setCantidadCarrito(data.count)
-        }
-      } catch (error) {
-        console.error('Error al actualizar contador:', error)
-      }
-    }
-  }, [sessionId])
+    setRevisionCarrito(value => value + 1)
+  }, [])
 
   return (
     <div className="min-h-screen bg-white">
@@ -185,14 +111,12 @@ export default function Home() {
                 <button
                   key={cat.categoria}
                   onClick={() => {
-                    setCategoriaActual(cat.categoria as 'fimu' | 'perchero')
-                    setPage(1)
-                    setProductos([])
+                    setCategoriaActual(cat.categoria)
                   }}
-                  className="w-full py-8 text-white font-bold transition-all hover:bg-gray-800 relative uppercase tracking-widest text-lg border-black font-title"
+                  className="catalog-control w-full py-8 text-white font-bold transition-all hover:bg-gray-800 relative uppercase tracking-widest text-lg border-black font-title"
                   style={{
                     backgroundColor: cat.categoria === 'perchero' ? '#ffc3e5' : '#D1ECFF',
-                    color: cat.categoria === 'perchero' ? '#ff5bc7' : '#1F0354'
+                    color: cat.categoria === 'perchero' ? '#85104e' : '#1F0354'
                   }}
                 >
                   <div className="flex flex-col items-center gap-3">
@@ -202,7 +126,7 @@ export default function Home() {
                         : 'VER PERCHERO'
                       }
                     </span>
-                    <span className="text-xs tracking-normal opacity-80 font-body">
+                    <span className="text-xs tracking-normal font-body">
                       {cat.categoria === 'fimu'
                         ? 'Piezas únicas · Estilo propio'
                         : 'Looks vintage · Segunda mano'
@@ -225,17 +149,26 @@ export default function Home() {
   
         </div>
 
+        <div role="status" className="sr-only">
+          {!errorCategorias && cargando ? 'Cargando productos...' : cargandoMas ? 'Cargando mas productos...' : ''}
+        </div>
+
         {/* Modo Mantenimiento - Si no hay categorías visibles */}
-        {categoriasCargadas && categoriasVisibles.length === 0 ? (
+        {errorCategorias ? (
+          <div role="alert" className="text-center py-8 text-black">
+            <p>No se pudieron cargar las categorías.</p>
+            <button className="catalog-control mt-3 min-h-11 px-3 underline" onClick={() => setRevisionCategorias(value => value + 1)}>Reintentar categorías</button>
+          </div>
+        ) : categoriasCargadas && categoriasVisibles.length === 0 ? (
           <MantenimientoScreen />
         ) : cargando ? (
           /* Skeletons de carga */
-          <div className="grid grid-cols-2 gap-4">
+          <ProductoGrid columns={{ mobile: 2, tablet: 3, desktop: 4 }} gap={4}>
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <ProductoSkeleton key={i} />
             ))}
-          </div>
-        ) : productos.length === 0 ? (
+          </ProductoGrid>
+        ) : error && productos.length === 0 ? null : productos.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-lg" style={{ color: '#5E18EB' }}>
               No hay productos disponibles aún.
@@ -262,9 +195,16 @@ export default function Home() {
           </ProductoGrid>
         )}
 
+        {error && (
+          <div role="alert" className="text-center py-8 text-black">
+            <p>{error}</p>
+            <button className="catalog-control mt-3 min-h-11 px-3 underline" onClick={reintentar}>Reintentar productos</button>
+          </div>
+        )}
+
         {/* Indicador de carga para scroll infinito */}
         {cargandoMas && (
-          <div className="flex justify-center py-8">
+          <div aria-hidden="true" className="flex justify-center py-8">
             <div className="flex items-center gap-2 font-body text-black">
               <Spinner size="md" color="#000000" />
               <span>Cargando más productos...</span>

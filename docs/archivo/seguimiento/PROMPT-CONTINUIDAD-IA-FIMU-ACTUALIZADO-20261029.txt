@@ -1,0 +1,283 @@
+> **ARCHIVO HISTÓRICO — trasladado el 04/12/2026.** Describe una etapa anterior. Sus estados, versiones, comandos y pendientes no son instrucciones vigentes. Consultar el [centro de documentación](../../README.md) y el inventario para conocer su reemplazo. El contenido conserva la evidencia de su fecha; los enlaces se ajustaron a la nueva ubicación.
+
+CONTINUACIÓN VIGENTE — E04.1 EDITOR COMPLETADO Y DOCKER RECUPERADO — 04/12/2026
+
+Usuario reinició Windows y pidió retomar. Docker responde. Implementado ImageEditorLoader e import en admin, con carga/cancelación/fallo/reintento, foco y scroll restaurados. Comparación before-r5 / after-r4 en output/e041-20261204: doce muestras, 17.116 bytes descomprimidos y 4.523 comprimidos iniciales menos; primera apertura agrega 25–40 ms de mediana local. Editor/crop ausente inicialmente y cargado al abrir. Tres escenarios funcionales aprobados, incluido blob/upload simulado y persistencia de id/orden/principal. Ver docs/audits/E041-EDITOR-ADMIN-20261204.md. Laboratorio sin red, APIs/Auth sintéticos, consulta servidor de rol simulada sólo en layout /work; caché HTTP deshabilitada por interceptación, mapas sólo medición. No afirmar proveedores o rendimiento real certificados. App/layout de autorización original intacto. Suite general output/e041-20261204/review-r1 contra snapshot r11: 379/379, schema/generate/build/tipos/lint exit 0, cinco advertencias anteriores. Entrega output/review-20261204-r12 y ZIP output/fimu-review-20261204-r12.zip con checksum y manifiesto; sólo documentación cambia respecto a r11. Checkpoint output/e041-20261204/checkpoint.json. Próximo local: evaluar ReservaConfig/Temporal (siguen iniciales), o waterfall del catálogo. No repetir estrategia descartada de modales públicos. Integraciones/TLS/pooler/CI e índice productoId real pendientes antes de publicar. Sin .env, DB real, migraciones, cron, commit/push/deploy. No repetir pruebas verdes sin nueva causa. Intentos fallidos anteriores conservados como historia.
+
+HISTORIAL:
+
+CONTINUACIÓN VIGENTE — E04.1 EDITOR CANDIDATO, DOCKER BLOQUEADO — 04/12/2026
+
+Último intento: usuario abrió Docker y autorizó continuar. docker ps sigue bloqueado; reinicio normal con timeout falló con context deadline exceeded/procesos activos; wsl --terminate docker-desktop también quedó bloqueado y se canceló. No reiniciar servicios globales ni Windows sin intervención del usuario. Se necesita recuperar motor Docker. Snapshot r6 preparado (318 fuentes); código igual a r5 y baseline verificado contra checkpoint. No medición/build/tests nuevos. Las referencias inferiores a reinicio todavía no intentado son históricas.
+
+Usuario pidió siguiente mejora. Preparados app/components/ImageEditorLoader.tsx e import en admin/page.tsx; tests/e041/run.cjs y measure.cjs para antes/después y flujos de editor en Docker sin red. Leer docs/audits/E041-EDITOR-ADMIN-20261204.md. Lint focalizado y TypeScript Windows exit 0; no app ni env. Motor Docker no responde (Desktop figura running, WSL listado running pero ejecución/listado contenedores bloqueados); comandos pendientes cancelados. Se preguntó al usuario si autoriza reiniciar Docker porque puede interrumpir otros contenedores; no reiniciado todavía. NO hay medición, build ni pruebas funcionales nuevas aprobadas. Candidato output/review-20261204-r5, checkpoint output/e041-20261204/checkpoint.json; entrega validada sigue r4. Al recuperar Docker: comprobar contenedor fimu-e041-before-20261204 por si llegó a crearse, usar nuevas rutas de evidencia sin sobrescribir, medir before/after, corregir si falla reintento; aceptar sólo beneficio medido y ejecutar revisión completa. ReservaConfig pendiente. No repetir el experimento descartado de modales públicos. Sin datos reales ni publicación.
+
+HISTORIAL:
+
+CONTINUACIÓN VIGENTE — E03.5 IMÁGENES ACOTADAS COMPLETADA — 04/12/2026
+
+Usuario autorizó siguiente mejora. Implementada E03.5 en lib/catalogo-publico.ts: detalle sin relación imágenes, consulta parametrizada unnest(integer[])+LATERAL LIMIT 3 por producto, agrupación sin exponer productoId. Mantiene RepeatableRead y cuatro SELECT; sin migraciones ni índices nuevos en proyecto. Ver docs/audits/E035-IMAGENES-20261204.md. 19 contratos PostgreSQL reales aprobados (output/e035-20261204/db-r1); benchmark antes/después del helper RC02, con índices relevantes declarados: 600 muestras/76 planes y JSON equivalente. Con doce fotos, filas DB 1200→300 en página cien; mediana 5,82→4,72 ms. Páginas pequeñas aumentan unas décimas: no prometer aceleración universal ni menos filas físicas escaneadas. Orden de imágenes empatadas sigue indefinido. Build/tipos/lint/schema/generate exit 0; 379 tests aprobados, cinco advertencias existentes. Evidencia aplicación output/review-20261204-r3/results. Checkpoint output/e035-20261204/checkpoint.json. Entrega vigente output/review-20261204-r4 y ZIP output/fimu-review-20261204-r4.zip con checksum, anteriores conservados. Próximo local: medir editor/configuración de administración. Proveedores/TLS/pooler/CI y presencia física de índice productoId pendientes antes de publicar. Sin .env, DB real, cron, commit/push/deploy. No repetir pruebas verdes sin nueva causa.
+
+HISTORIAL:
+
+CONTINUACIÓN VIGENTE — GUARDADO ADMIN CORREGIDO Y RC02 PREPARADA — 04/12/2026
+
+Usuario pidió continuar el punto pendiente. Cerrado ZIP histórico output/fimu-review-20261203-r3.zip y verificados sus 306 archivos fuente. Después corregido app/admin/page.tsx: POST/PUT comprueba response.ok antes de reset/éxito, conserva borrador ante HTTP fallido y red, permite reintento; red indica resultado no confirmado. Diez pruebas nuevas tests/admin-save.test.cjs ejecutan handler real con límites simulados. Docker sin red: validate/generate/build/tipos/lint exit 0, 376/376 pruebas aprobadas en una ejecución; cinco advertencias lint existentes. Evidencia output/review-20261204-r1/results. Checkpoint output/admin-save-20261204. Entrega vigente output/review-20261204-r2 y ZIP output/fimu-review-20261204-r2.zip con checksum/manifiesto/diff/resumen. Leer docs/audits/RC02-GUARDADO-ADMIN-20261204.md. Próximo: revisión y validación proveedores/TLS/pooler/CI con recursos autorizados antes de publicar. No se implementó idempotencia de creación ante respuesta perdida; no afirmar compra real/proveedores certificados. Sin .env, DB real, cron, migraciones, commit/push/deploy. No repetir pruebas verdes sin cambios.
+
+HISTORIAL:
+
+CONTINUACIÓN VIGENTE — VERSIÓN REVISABLE PREPARADA — 03/12/2026
+
+Usuario autorizó preparar una versión revisable. Leer docs/audits/RC01-VERSION-REVISABLE-20261203.md. Entrega output/review-20261203-r3 y ZIP output/fimu-review-20261203-r3.zip: fuentes, manifiesto SHA-256, inventario, patch contra HEAD 8466df0 y resumen verificable. No staging/commit/push/deploy. Preparación: ignorar output/logs locales, normalizar CR aislado del schema, ajuste lint sólo para cinco utilidades CJS, dos suites E022 aceptan E02_CSS_DIR; ejecutores scripts/prepare-review.cjs y tests/review/run.cjs. Checkpoint output/review-20261203/checkpoint. Validación r2: schema/generate/build/tipos exit 0; 333 tests verdes + 33 inicialmente bloqueados por CSS histórico. Repetición dirigida final: 33/33 y lint 0 errores/5 advertencias. Total 366 aprobadas en conjunto, no una única ejecución verde. Copias r1/r2 conservan intentos fallidos de preparación. App/lib/package sin cambios funcionales de este turno. Hallazgo preexistente pendiente: admin handleSubmit no comprueba response.ok antes de vaciar formulario/anunciar éxito. Próximo local recomendado: corregir ese guardado con pruebas de 400/403/500; proveedores/TLS/pooler/CI aún pendientes antes de publicar. No repetir pruebas verdes sin nueva causa. .env, DB real y cron intactos.
+
+HISTORIAL:
+
+CONTINUACIÓN VIGENTE — INSTALACIÓN WINDOWS SINCRONIZADA — 03/12/2026
+
+Usuario actualizó npm a 11.1.0 y autorizó sincronizar dependencias/generar cliente. Completado: leer docs/audits/SEC017-INSTALACION-WINDOWS-20261203.md. npm.cmd 11.1.0 y Node 22.19.0; npm ci temporal con scripts desactivados, luego 559 versiones verificadas contra lock y npm ls exit 0. Error inicial TLS resuelto con NODE_USE_SYSTEM_CA=1 sólo para el proceso, sin desactivar HTTPS. Prisma validate/generate en Docker sin red con schema actual y configuración sintética; cliente portable WASM y motor Windows verificado por SHA-256 incorporados. node_modules activo ya usa Prisma/client/adapter 7.10.1 y deepmerge 8.0.2. Respaldo .backups/node_modules-prisma6-20261203. Evidencias output/prisma7-windows-20261203; activation.json confirma hashes/lock sin cambios. No aplicación Windows, .env, DB real, migración, cron ni deploy. No repetir pruebas funcionales verdes sin cambios. Próximo: preparar versión revisable y controles de proveedor autorizados; el pendiente histórico de instalar dependencias ya está resuelto.
+
+HISTORIAL:
+
+CONTINUACIÓN VIGENTE — PRISMA 7 INCORPORADO LOCALMENTE — 03/12/2026
+
+Leer docs/audits/SEC016-PRISMA7-20261203.md y la cola general. Se recuperó trabajo posterior a la última bitácora: Prisma 7.10.1 validado en web-r1 (183 pruebas lógica + 38 navegador, generate/build/tipos/lint focalizado exit 0) y db-r1 (19 catálogo + 7 reservas/adaptador). Hashes de la copia comprobados. Se ejecutó bench-r1 el 03/12: 600 muestras, 68 planes, diez escenarios equivalentes; dos contenedores sin red detenidos exit 0. Once archivos incorporados a raíz desde candidato probado, con normalización CRLF/LF en schema/config. Checkpoint output/prisma7-adoption-20261203 y manifiesto antes/después. Lock fija Prisma/client/adapter 7.10.1 y deepmerge 8.0.2; config CLI DIRECT_URL, consultas DATABASE_URL. No se tocaron .env ni tablas reales. IMPORTANTE: node_modules Windows NO se actualizó; sincronizar y regenerar en entorno seguro antes de ejecutar localmente. No afirmar producción remediada. Próximo: preparar versión revisable y sincronización segura; validar proveedor/TLS/pooler autorizado antes de publicar. No repetir pruebas verdes sin cambios. Sin commit/push/deploy.
+
+HISTORIAL:
+
+CONTINUACIÓN VIGENTE — SEC01.5 REVISIÓN COMPLETADA — 02/12/2026
+
+Leer docs/audits/SEC015-REVISION-PRISMA-20261202.md y la cola general. Usuario autorizó avanzar con revisión de dependencias. GHSA-ggr8-5vv4-36mx sigue vigente; Prisma/config/client de raíz siguen 6.19.3, deepmerge 7.1.5. Registro confirma 6.19.3 como máximo estable 6; config 7.10.1 usa deepmerge 8.0.2. No usar latest (apunta a RC8). Comparación aislada exit 0: deepmerge/deepmergeInto instalados agotan pila con ciclos; 8.0.2 los resuelve; configuración literal Prisma 6 aceptada. No se instaló nada en raíz ni probó Prisma 7. Evidencia output/sec015-20261202, runner tests/sec015-prisma-review.cjs. No npm audit, .env, DB ni producción. Revisión vencida atendida, remediación pendiente y aceptación no renovada. Próximo: preparar migración 7.10.1 en copia con cliente/adaptador/config/pool y repetir integración E03/reservas/build antes de incorporarla. No declarar hallazgo resuelto por haber probado la librería sola. E04 final y cambios previos preservados.
+
+HISTORIAL:
+
+CONTINUACIÓN VIGENTE — E04 BASELINE Y LOGS VALIDADOS — 02/12/2026
+
+Leer primero docs/PROCESOS-Y-MEJORAS-PENDIENTES.md y docs/audits/E04-DOCKER-20261202.md. Usuario pidió continuar una mejora y documentar procesos/pendientes. E03 A/B/C terminó (600 muestras finales/68 planes en C, output/e034c-20261201-r3). E04 baseline medido en Docker: se probaron dos variantes de carga diferida y se descartaron por regresión de accesorios con prefetch normal. Imports originales restaurados; no existe ProductoModalLoader en raíz. Mejora final: retirar 21 console.log activos de admin/carrito, conservar errores y comportamiento. Sólo esos dos archivos app difieren del checkpoint E04. Modal ya no tenía los logs del diagnóstico histórico.
+
+Evidencia final output/e04-20261202/after-r3; baseline before-r2; comparison.json. 128 pruebas de lógica/seguridad/reservas + 38 de modal/galería/accesibilidad, doce corridas finales, lint/TypeScript/build aprobados. Ahorro de JS pequeño: 694 bytes descomprimidos iniciales; no prometer aceleración. Docker inicialmente falló por timeout WSL, recuperado con reinicio normal. Contenedores propios detenidos; PostgreSQL persistente intacto y detenido. Sin deploy ni servicios reales. No repetir checks verdes sin cambios; no cargar .env. Próxima prioridad: revisar aceptación temporal Prisma/deepmerge-ts vencida el 08/11 con evidencia actual; después medir administración/consumidores compartidos. E04 completa, E07/E08, proveedores y publicación siguen pendientes según índice. El usuario autorizó progreso local: las paradas históricas inferiores no obligan a volver a pedir lo mismo.
+
+HISTORIAL:
+
+CONTINUACIÓN VIGENTE — E03.4-B COMPLETADA — 01/12/2026
+
+Usuario autorizó avanzar con Prisma real y concurrencia. 19 pruebas aprobadas, PostgreSQL 16.15/Prisma 6.19.3, helper/schema actuales y dos conexiones distintas. RepeatableRead consistente; controles ReadCommitted evidencian cambios mezclados/eliminación incompleta. 4 SELECT/7 sentencias por página poblada; 2/5 vacía. Relación de imágenes sin LIMIT SQL por producto aunque salida Prisma toma 3: medir antes de prometer rendimiento. Dos contenedores exclusivos sin red, socket Unix compartido y DB tmpfs, detenidos exit 0; lab anterior intacto. Sin cambios funcionales, sin producción. Leer docs/audits/E034-PRISMA-20261201.md y E03-ESTADO.md. Evidencias output/e034b-20261201. Próximo E03.4-C: comparación baseline/actual, materialización/bytes/EXPLAIN; luego E04. No repetir controles verdes sin cambios.
+
+HISTORIAL:
+
+CONTINUACIÓN VIGENTE — E03.4-A COMPLETADA — 01/12/2026
+
+Usuario dio por finalizada E05 local e indicó continuar. E03.4-A: 19 comprobaciones SQL aprobadas en PostgreSQL 16.15 con consulta extraída de lib/catalogo-publico.ts. Datos sintéticos (1013 productos, 4 imágenes) en esquema nuevo dentro de transacción; ROLLBACK y ausencia de esquema confirmados. PostgreSQL detenido nuevamente, volumen intacto. Sin cambios funcionales. Leer docs/audits/E034-SQL-20261201.md y E03-ESTADO.md. Próximo: integración real Prisma aislada + dos conexiones coordinadas para RepeatableRead/ReadCommitted; mediciones y E04 aún pendientes. No repetir E05 ni conectar .env/servicios reales.
+
+HISTORIAL:
+
+CONTINUACIÓN VIGENTE — 01/12/2026 — DOCKER VALIDADO
+
+Validación local terminada: 169 tests + 3 escenarios responsive aprobados, lint/TypeScript/build 33/33 OK. Docker sin red y fuentes sin secretos. Se corrigió escape de foco con Tab en ProductoModal (16 líneas) y CSS de dos fixtures E023. Capturas de ficha/zoom revisadas en 390/768/1280. Leer docs/audits/E05-DOCKER-20261201.md y E05-ESTADO.md. Evidencia output/e05-docker-20261201/results. No repetir controles verdes sin cambios. PostgreSQL intacto y detenido; ejecutor Docker finalizó exit 0. Sin publicación. E03.4/E04 y mediciones SQL/proveedores reales siguen diferidos.
+
+HISTORIAL ANTERIOR (no vigente):
+
+CONTINUACIÓN MÁS RECIENTE — 01/12/2026
+
+E05: 128 pruebas aprobadas, TypeScript y lint focalizado aprobados. Falta navegador/visual/build; Docker Desktop con proceso pero motor no disponible. Usuario debe informar Engine running o error tras abrir Docker Desktop. Leer docs/audits/E05-VALIDACION-20261201.md y E05-ESTADO.md. No repetir permisos: validación ya autorizada. Mantener secretos y servicios reales fuera de pruebas. Evidencias output/e05-validation-20261201; runner docs/audits/e05-tools/validate.cjs.
+
+CONTINUACIÓN ANTERIOR — 30/11/2026
+
+E05.1–E05.3 implementadas localmente: polling, accesibilidad de ficha/zoom/alertas, disponibilidad pública liviana y pertenencia privada al carrito. Pruebas preparadas, no ejecutadas; sintaxis CJS revisada. Leer docs/audits/E05-ESTADO.md y E05-IMPLEMENTACION.md para retomar desde validación aislada. No publicar ni afirmar E05 cerrada. E03.4/E04 siguen diferidas. Checkpoints output/e051-checkpoint-20261130, e052-checkpoint-20261130 y e053-checkpoint-20261130. Usuario pidió detenerse con continuidad guardada si se aproxima límite de contexto; no se conoce saldo de tokens de su cuenta.
+
+ACTUALIZACIÓN ANTERIOR — 30/11/2026
+
+Prevalece docs/audits/CONTINUIDAD-20261130.md sobre las próximas acciones de este resumen histórico. E02.5 ya completada según E02-CIERRE.md. Docker CLI 29.9.2 confirmado; motor no accesible desde esta sesión, contenedor/red/volumen actuales sin verificar. E03.4 y baseline E04 pospuestos, no aprobados ni eliminados. Siguiente frente: E05, primero análisis estático del modal y contrato de disponibilidad. No ejecutar aplicación/build/pruebas conectadas ni publicar sin resolver las validaciones correspondientes. Revisión Prisma prevista para 08/11 vencida, sin reevaluación actual.
+
+PROMPT DE CONTINUIDAD — PROYECTO FIMU
+
+Actualizado: 29/10/2026
+Usar como contexto inicial en Codex, ChatGPT, Copilot u otro agente.
+
+1. Objetivo y forma de trabajo
+
+Proyecto FIMU: tienda e-commerce Next.js. Ruta Windows:
+C:\Users\Eli\OneDrive\Escritorio\fimu\fimu2025. Producción mencionada:
+https://fimu2025.vercel.app; dominio fimuvintage.com. La tienda permite
+navegar y agregar al carrito sin registro obligatorio. Preservar
+invitados, carrito y reservas.
+
+Trabajar en español, con instrucciones directas y microetapas pequeñas,
+recuperables y verificables. Cada etapa debe tener alcance, archivos
+permitidos/prohibidos, comandos, criterios de aceptación, checkpoint y
+resumen de continuidad. No afirmar que algo fue ejecutado si solo se
+analizó.
+
+2. Reglas de seguridad obligatorias
+
+-   Nunca leer, imprimir, copiar, compartir ni modificar .env,
+    .env.local u otros secretos. Nunca mostrar credenciales, tokens,
+    claves, URL privadas ni contraseñas.
+-   El entorno local históricamente puede apuntar a producción
+    (Supabase/Cloudinary). Tratarlo como producción hasta demostrar lo
+    contrario.
+-   No ejecutar app, pruebas, build, Prisma, migraciones, seeders,
+    scripts npm, Chrome o Playwright contra el proyecto hasta demostrar
+    aislamiento de red/credenciales para todo el árbol de procesos.
+-   No ejecutar prisma migrate, db push, db seed ni operaciones que
+    puedan escribir en bases reales.
+-   No ejecutar git reset, git clean, borrados masivos, limpieza de
+    volúmenes Docker ni comandos destructivos.
+-   Sin commit, push, deploy ni cambios de producción sin autorización
+    expresa.
+-   Antes de comandos, explicar qué inspeccionan/modifican y si podrían
+    acceder a servicios externos.
+-   No sobrescribir cambios locales sin revisar Git y crear checkpoint.
+-   No inferir aislamiento completo a partir de una única prueba.
+    Documentar límites.
+-   No guardar contraseñas en documentación, logs, prompts o
+    checkpoints.
+-   Si no se puede demostrar la seguridad, limitarse a análisis
+    estático/documentación.
+
+3. Estado del proyecto
+
+SEC01
+
+-   SEC01.1: corregidos 8 errores de hooks sin desactivar reglas; ESLint
+    exit 0 con 5 warnings preexistentes; TypeScript OK; pruebas y build
+    33/33 con variables sintéticas.
+-   SEC01.2: análisis sin cambios de código/dependencias ni npm audit;
+    no se halló evidencia de explotación de rutas públicas.
+-   Riesgo temporal aceptado para Prisma/deepmerge-ts con controles;
+    revisión prevista 08/11/2026.
+-   SEC01.3: widget oficial Cloudinary integrado; cadena next-cloudinary
+    y Zod 3 eliminada del lockfile/instalación sin otras
+    actualizaciones; 111 tests, TS/lint OK (5 warnings), build 33/33.
+    Sin auditoría, commit, push, deploy ni migraciones.
+-   SEC01.4: se propuso entorno separado (Supabase Auth/Postgres, preset
+    Cloudinary, datos ficticios y quizá Vercel Preview); el usuario
+    pospuso ambientes separados.
+
+E01
+
+Completado localmente: correcciones de sesión/contador, respuestas
+obsoletas y bucles de paginación; preservados retry explícito y carrito
+invitado. Archivos: app/page.tsx, app/accesorios/page.tsx,
+app/hooks/useCatalogo.ts. 133 tests; TypeScript, Prisma y build 33/33;
+lint sin errores y 5 warnings. Sin escrituras de producción ni cambios
+de entorno.
+
+E02
+
+-   Tipografías: Manrope (títulos), Inter (interfaz), Pacifico
+    (decoración), con next/font/local. Archivos: app/fonts.ts,
+    app/layout.tsx, app/globals.css, app/fonts/, docs/TIPOGRAFIAS.md.
+-   IMG03: error de ProductoModal, placeholder local y texto accesible;
+    sin reintentos automáticos.
+-   E02.3-B: tamaño de imágenes ajustado por DPR y zoom bajo demanda.
+-   E02.4 finalizado: duplicados de precarga/solicitudes Manrope e Inter
+    corregidos; build 33/33; E06 78/78; E02 100/100. Evidencia
+    output/e024/resume-4/summary.json, docs docs/audits/E02-*.
+-   E02.5 no iniciado.
+
+E03 — paginación/consulta catálogo
+
+-   E03.1 análisis: API carga categoría completa y luego ordena/recorta
+    en Node. Propuesta: SQL parametrizado para seleccionar IDs paginados
+    y luego detalles con Prisma; considerar RepeatableRead.
+-   Contrato: createdAt DESC, desempate id DESC; límite entero positivo
+    seguro máximo 100; inválidos 400; respuestas no-store;
+    disponibilidad según estado persistido, no expiración calculada.
+-   Riesgos: desplazamiento de página si cambia estado entre consultas;
+    desempate estable; parámetros limitados; no perder portada; no
+    afirmar mejora de latencia sin medición.
+-   E03.2: 63 tests pasaron, 5 TODO.
+-   E03.3: implementación local; 120 tests, TypeScript y ESLint pasaron.
+    No hubo SQL real; PostgreSQL, concurrencia y latencia no
+    verificadas.
+-   Checkpoint output/e033/checkpoint-20261027.
+-   E03.4 / validación SQL sintética en PostgreSQL pendiente.
+
+E04 — carga diferida
+
+-   E04.1: ProductoModal importado estáticamente en / y /accesorios;
+    dependencia ReservaClock → política reserva → Temporal. Otros
+    candidatos: editor imágenes admin, logs y páginas informativas. No
+    hay ahorro medido.
+-   E04.2-A bloqueado antes de build/servidor/navegador: no se pudo
+    demostrar aislamiento de egreso para todo el árbol de procesos.
+-   output/e042a/metrics.json tiene arrays vacíos/null: significa sin
+    mediciones, no cero.
+-   Docs docs/audits/E04-ANALISIS.md, E04-ESTADO.md, E04-BASELINE.md;
+    checkpoint output/e042a/checkpoint-20261027 (142 archivos).
+-   Chrome: C:\Program Files (x86)\Google\Chrome\Application\chrome.exe,
+    versión 155.0.8059.85; Playwright 1.64.1.
+-   No ejecutar Chrome, Playwright, build, app ni scripts E04 hasta
+    demostrar aislamiento total.
+
+4. Laboratorio Docker/PostgreSQL
+
+-   Windows 10 10.0.19045.7807; WSL 3.0.3.0, kernel 6.18.54.1-1, WSL2.
+-   Docker Desktop 4.97.0; Engine 29.9.2; Compose v5.6.1; contexto
+    desktop-linux; hello-world funciona.
+-   Red fimu-lab-internal, creada --internal; ID observado
+    de3ba6c3cabff5e007799e8bcf38c33a3e6341d1565e43f7da38d59747d27b18.
+-   Alpine 3.22 hacia 1.1.1.1: Network unreachable. Es solo una prueba
+    puntual, no prueba aislamiento completo del host/procesos.
+-   Imagen PostgreSQL fijada:
+    postgres@sha256:1beaa3084eee2676f20a9cd9928f0bf2c5bf674f8e49f81017912183d377c61c;
+    versión 16.15.
+-   Contenedor fimu-pg16-lab; DB fimu_lab; usuario fimu_lab; volumen
+    persistente fimu-pg16-lab-data en /var/lib/postgresql/data.
+-   Recursos: memoria 768 MiB, CPU 1, pids 128, no-new-privileges,
+    restart=no.
+-   Red interna; IP observada 172.18.0.2 (puede cambiar).
+-   Contraseña cambiada interactivamente con \password fimu_lab; no
+    incluirla ni pedirla.
+-   TCP autenticado desde contenedor temporal en la red interna a
+    fimu-pg16-lab:5432; current_database=fimu_lab,
+    current_user=fimu_lab. Socket local también funciona. Volumen
+    sobrevivió recreación.
+-   Puerto Windows 127.0.0.1:55434:5432 no quedó publicado: docker port
+    vacío, Test-NetConnection falla; inspect mostró binding solicitado
+    pero NetworkSettings.Ports vacío. Causa desconocida. No recrear más
+    ni investigar por ahora; no se necesita para seguir, usar red
+    interna.
+-   Mensaje
+    initdb: enabling "trust" authentication for local connections
+    corresponde a socket local; no implica
+    POSTGRES_HOST_AUTH_METHOD=trust. No configurar esa variable.
+
+Comandos:
+
+    docker ps --filter name=fimu-pg16-lab
+    docker stop fimu-pg16-lab
+    docker start fimu-pg16-lab
+    docker restart fimu-pg16-lab
+    docker logs --tail 30 fimu-pg16-lab
+    docker exec fimu-pg16-lab psql -U fimu_lab -d fimu_lab -c "SELECT version(), current_database(), current_user;"
+
+No poner contraseñas en argumentos; solicitar entrada oculta y usar
+temporalmente. No borrar fimu-pg16-lab-data.
+
+5. Próxima microetapa: E03.4-A
+
+Objetivo: validación SQL solo con datos sintéticos en PostgreSQL
+aislado. 1. Inspeccionar estáticamente esquema Prisma y consulta E03.3;
+nunca .env*. 2. Identificar tablas/campos exactos; no adivinar. 3.
+Revisar Git y checkpoint antes de tocar archivos. 4. Confirmar que
+esquema de prueba (p. ej. e03_synthetic) no existe; no
+borrar/sobrescribir. 5. SQL pequeño y reproducible, objetos separados y
+datos ficticios. Probar orden, desempate, límites y casos reales de
+portada/disponibilidad. 6. Conectar desde contenedor temporal en
+fimu-lab-internal a fimu-pg16-lab:5432; no usar 127.0.0.1:55434. 7. No
+usar DATABASE_URL del proyecto ni ejecutar Prisma/migraciones
+automáticamente. Conexión de laboratorio explícita y segura. 8. Si falla
+una precondición, detenerse y documentar, sin DROP improvisado.
+
+Aceptación: sesión confirmada en fimu_lab como fimu_lab; datos solo
+sintéticos; SQL parametrizado compatible con PostgreSQL 16.15; casos
+límite reproducibles; sin producción, builds, tests ni navegador;
+checkpoint e informe de hecho/no hecho/siguiente.
+
+6. Forma de responder
+
+Español rioplatense, pasos concretos, una microetapa por vez. Prompts
+completos para copiar/pegar, con alcance, archivos
+permitidos/prohibidos, comandos permitidos/prohibidos, aceptación e
+informe final. No afirmar verificaciones no realizadas.

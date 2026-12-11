@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Spinner from '../../components/Spinner'
@@ -44,7 +44,7 @@ interface CarritoItem {
 
 export default function VentasAdminPage() {
   const router = useRouter()
-  const supabase = createClient()
+  const [supabase] = useState(createClient)
   const [productos, setProductos] = useState<Producto[]>([])
   const [productosEnCarrito, setProductosEnCarrito] = useState<CarritoItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -56,6 +56,42 @@ export default function VentasAdminPage() {
   const [volviendoDisponible, setVolviendoDisponible] = useState<number | null>(null)
   const [alertConfig, setAlertConfig] = useState<{ show: boolean; message: string; type: 'info' | 'success' | 'error' | 'warning'; title?: string } | null>(null)
   const [confirmConfig, setConfirmConfig] = useState<{ show: boolean; message: string; onConfirm: () => void; title?: string } | null>(null)
+
+  const cargarProductos = useCallback(async () => {
+    try {
+      const res = await fetch('/api/productos')
+      if (res.ok) {
+        const data = await res.json()
+        setProductos(data)
+      }
+    } catch (error) {
+      console.error('Error al cargar productos:', error)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  const cargarProductosEnCarrito = useCallback(async () => {
+    try {
+      const res = await fetch('/api/carrito?scope=all')
+      if (res.ok) {
+        const data = await res.json()
+        setProductosEnCarrito(Array.isArray(data) ? data : [])
+      }
+    } catch (error) {
+      console.error('Error al cargar productos en carrito:', error)
+      setProductosEnCarrito([])
+    }
+  }, [])
+
+  const verificarReservasExpiradas = useCallback(async () => {
+    try {
+      await fetch('/api/ventas/cancelar')
+      cargarProductos()
+    } catch (error) {
+      console.error('Error al verificar reservas expiradas:', error)
+    }
+  }, [cargarProductos])
 
   useEffect(() => {
     let timer: ReturnType<typeof setInterval> | undefined
@@ -124,44 +160,7 @@ export default function VentasAdminPage() {
 
     verificarAdmin()
     return () => { cancelled = true; if (timer) clearInterval(timer) }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router, supabase])
-
-  const cargarProductos = async () => {
-    try {
-      const res = await fetch('/api/productos')
-      if (res.ok) {
-        const data = await res.json()
-        setProductos(data)
-      }
-    } catch (error) {
-      console.error('Error al cargar productos:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const cargarProductosEnCarrito = async () => {
-    try {
-      const res = await fetch('/api/carrito?scope=all')
-      if (res.ok) {
-        const data = await res.json()
-        setProductosEnCarrito(Array.isArray(data) ? data : [])
-      }
-    } catch (error) {
-      console.error('Error al cargar productos en carrito:', error)
-      setProductosEnCarrito([])
-    }
-  }
-
-  const verificarReservasExpiradas = async () => {
-    try {
-      await fetch('/api/ventas/cancelar')
-      cargarProductos()
-    } catch (error) {
-      console.error('Error al verificar reservas expiradas:', error)
-    }
-  }
+  }, [router, supabase, cargarProductos, cargarProductosEnCarrito, verificarReservasExpiradas])
 
   const regularizarReserva = (productoId: number) => {
     setConfirmConfig({ show: true,

@@ -17,7 +17,7 @@ interface NavbarProps {
   cantidadCarrito?: number
 }
 
-export default function Navbar({ cantidadCarrito = 0 }: NavbarProps) {
+export default function Navbar({ cantidadCarrito }: NavbarProps) {
   const { user, isAdmin, logout } = useAuth()
   const [menuAbierto, setMenuAbierto] = useState(false)
   const pathname = usePathname()
@@ -128,13 +128,13 @@ export default function Navbar({ cantidadCarrito = 0 }: NavbarProps) {
             
             <div className="flex items-center gap-2">
               {/* Icono de carrito - siempre visible */}
-              <Link href="/carrito" className="relative p-2 hover:bg-gray-100 transition-colors">
+              <Link href="/carrito" aria-label={cantidadCarrito === undefined ? 'Carrito' : cantidadCarrito === 0 ? 'Carrito, vacío' : `Carrito, ${cantidadCarrito} ${cantidadCarrito === 1 ? 'producto' : 'productos'}`} className="catalog-control relative p-2 hover:bg-gray-100 transition-colors">
                 {/* Icono de bolsa de compras */}
-                <svg className="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                 </svg>
-                {cantidadCarrito > 0 && (
-                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-black text-white flex items-center justify-center text-xs font-bold">
+                {cantidadCarrito !== undefined && cantidadCarrito > 0 && (
+                  <span aria-hidden="true" className="absolute -top-1 -right-1 w-5 h-5 bg-black text-white flex items-center justify-center text-xs font-bold">
                     {cantidadCarrito}
                   </span>
                 )}

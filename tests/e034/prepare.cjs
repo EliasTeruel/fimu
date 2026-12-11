@@ -1,0 +1,21 @@
+// Static source extraction only: never import application, Prisma or environment files.
+const fs = require('node:fs')
+const path = require('node:path')
+const { createHash } = require('node:crypto')
+const root = path.resolve(__dirname, '../..')
+const output = path.join(root, 'output/e034-20261201')
+if (fs.existsSync(output)) throw new Error('Evidence directory exists; preserve previous run')
+const source = fs.readFileSync(path.join(root, 'lib/catalogo-publico.ts'), 'utf8')
+const match = source.match(/const ids = await tx\.\$queryRaw[^`]+`([^`]+)`/)
+if (!match) throw new Error('Catalog SQL template not found')
+const query = match[1].trim().replace('${categoria}', '$1').replace('${limit}', '$2').replace('${offset}', '$3')
+if (query.includes('${')) throw new Error('Unexpected interpolation')
+const sql = fs.readFileSync(path.join(__dirname, 'sql-contract.template.sql'), 'utf8').replaceAll('__CATALOG_QUERY__', query)
+fs.mkdirSync(output)
+fs.writeFileSync(path.join(output, 'contract.sql'), sql)
+for (const file of ['lib/catalogo-publico.ts', 'app/api/productos/publico/route.ts', 'prisma/schema.prisma']) {
+  fs.copyFileSync(path.join(root, file), path.join(output, path.basename(file)))
+}
+const hash = text => createHash('sha256').update(text).digest('hex')
+fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify({ source: 'lib/catalogo-publico.ts', sha256: hash(source), sqlSha256: hash(sql), queryExtraction: 'Exact tagged-template body; three interpolations replaced by SQL parameters' }, null, 2))
+console.log('Prepared extracted query, synthetic SQL contract and source checkpoint.')

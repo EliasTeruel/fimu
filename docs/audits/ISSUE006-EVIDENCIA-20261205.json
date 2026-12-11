@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-05",
+  "timezone": "America/Cayenne",
+  "scope": "Static source review and historical results only; no remote access or new test execution",
+  "head": "8466df03105677fe4b4a14b3fe4fdaded3fccf20",
+  "sources": {
+    "lib/reserva-service.ts": {
+      "sha256": "5995e3d05ba88b6b446a7ba5c147755d5e89ebfbbc476deb027d9d14e7a8768e",
+      "matchesReview20261205r3": true
+    },
+    "lib/reserva-policy.ts": {
+      "sha256": "ba4896660bb7ec944a5330737cd4f0b92ec92a32d64d59439dd786835bf36deb",
+      "matchesReview20261205r3": true
+    },
+    "lib/reserva-notifications.ts": {
+      "sha256": "127a16682044c97ef4d426fb68c7ada62a4496004bc456cd24e3d7520cb1642f",
+      "matchesReview20261205r3": true
+    },
+    "app/api/cron/reservas/route.ts": {
+      "sha256": "b5adb66da5645d8e6badcea65f101a54eb07309e4ce591d187cf7ab6f9c27e82",
+      "matchesReview20261205r3": true
+    },
+    "scripts/configure-reservas-cron.cjs": {
+      "sha256": "a94da2b2b266799dedd23e53661c988ff14eb6211f64152041c2ddb286bc946f",
+      "matchesReview20261205r3": true
+    },
+    "scripts/reservas-worker.cjs": {
+      "sha256": "57b3604e78c3370f5caec64d58123327c0d9da2adbc7d9274a158502c33abd59",
+      "matchesReview20261205r3": true
+    },
+    "scripts/activar-cron-reservas-supabase.sql": {
+      "sha256": "fbac199bfaff15c92ad1ca9532cdac259089915e1a1361effcda44a99a7c154e",
+      "matchesReview20261205r3": true
+    },
+    "app/api/ventas/cancelar/route.ts": {
+      "sha256": "3643de2334aac04e2278ca355c4e8fc381355acb5bda5762bd45b53fe5f97630",
+      "matchesReview20261205r3": true
+    },
+    "app/api/ventas/expirar/route.ts": {
+      "sha256": "9f71ebcbf33044bc6b29b4b790ca6873d5bd169c7d10e014052c6881e1441c66",
+      "matchesReview20261205r3": true
+    },
+    "app/admin/ventas/page.tsx": {
+      "sha256": "d77a136828aee2d7e2206423f5f4917177e843f34094c840aaad517bb2b13bba",
+      "matchesReview20261205r3": true
+    },
+    "middleware.ts": {
+      "sha256": "f1ae1eb36a232225d58c22d285a6b6d9b45e7781f118db163764f23fd30a0edb",
+      "matchesReview20261205r3": true
+    },
+    "tests/reservas.test.cjs": {
+      "sha256": "839f95d527c92f7afc134301dbfed8381a3a0c6ad4de700951ea847603ad12ef",
+      "matchesReview20261205r3": true
+    },
+    "tests/reservas-extremos.test.cjs": {
+      "sha256": "464488b5683748b62e32015fbbc9b67afe5adb5610fba92540e970e74dc3a9c7",
+      "matchesReview20261205r3": true
+    },
+    "tests/prisma7/reservations.cjs": {
+      "sha256": "fb8a4e9fc76cce803eb045c67eb9517d4e61c42f6239cb1718b7c65e31fc1bdf",
+      "matchesReview20261205r3": true
+    }
+  },
+  "historicalArtifacts": {
+    "output/e071-20261204/review-r5/checks.json": "18578afcc12fce687e37eaf535b1cf485b0dd0504f2a0e20691ac2b001bb6f09",
+    "output/e071-20261204/review-r5/tests.log": "e6620a281f702a19bbd042bc44efc09c1c3cfab86ad2c80a734eb966d8f12084",
+    "output/prisma7-20261202/db-r1/reservations.json": "390d31a8990e36dbbc7368009d621bffa4e572f478f26aa4ebfb01add052b1bc"
+  },
+  "remoteStatus": "Not verified; Supabase and Vercel installed=false in connector discovery",
+  "newExpirationTest": "Not executed; separate authorized environment and observation window pending"
+}

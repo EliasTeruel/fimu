@@ -2,7 +2,8 @@
 // Read-only preflight. Never emits connection strings or buyer information.
 require('dotenv').config({ quiet: true })
 const { PrismaClient } = require('@prisma/client')
-const prisma = new PrismaClient({ log: [] })
+const { createPrismaAdapter } = require('../lib/prisma-adapter.cjs')
+const prisma = new PrismaClient({ adapter: createPrismaAdapter(process.env.DATABASE_URL), log: [] })
 async function main() {
   const tables = await prisma.$queryRaw`SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_name IN ('productos', 'usuarios', 'configuracion_reservas', '_prisma_migrations')`
   const columns = await prisma.$queryRaw`SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'productos' AND column_name IN ('reserva_politica','reserva_expira_en','reserva_saldo_ms','reserva_version')`

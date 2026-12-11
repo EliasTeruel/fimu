@@ -3,29 +3,47 @@
 import { useCallback, useEffect, useState } from 'react'
 import { addEffectiveTime, durationMinutes, formatMinute, policySummary, validatePolicy, type ReservaPolicy } from '@/lib/reserva-policy'
 
+async function readPolicy(signal?: AbortSignal) {
+  const response = await fetch('/api/configuracion/reservas', { cache: 'no-store', signal })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error)
+  return validatePolicy(data)
+}
+
 export default function ReservaConfig() {
   const [saved, setSaved] = useState<ReservaPolicy | null>(null)
   const [draft, setDraft] = useState<ReservaPolicy | null>(null)
   const [duration, setDuration] = useState('')
   const [unit, setUnit] = useState<'minutos' | 'horas'>('minutos')
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState(true)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [previewAt, setPreviewAt] = useState<number | null>(null)
-  function populate(p: ReservaPolicy) {
+  const populate = useCallback((p: ReservaPolicy) => {
     setSaved(p); setDraft(p); setDuration(String(p.duracionMinutos)); setUnit('minutos'); setPreviewAt(Date.now())
-  }
-  const reload = useCallback(async () => {
+  }, [])
+  useEffect(() => {
+    const controller = new AbortController()
+    async function loadInitialPolicy() {
+      try {
+        const policy = await readPolicy(controller.signal)
+        if (!controller.signal.aborted) populate(policy)
+      } catch (e) {
+        if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'No se pudo cargar')
+      } finally {
+        if (!controller.signal.aborted) setBusy(false)
+      }
+    }
+    void loadInitialPolicy()
+    return () => controller.abort()
+  }, [populate])
+  async function reload() {
     setBusy(true); setError(''); setMessage('')
     try {
-      const response = await fetch('/api/configuracion/reservas', { cache: 'no-store' })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.error)
-      populate(validatePolicy(data))
+      populate(await readPolicy())
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo cargar') }
     finally { setBusy(false) }
-  }, [])
-  useEffect(() => { void reload() }, [reload])
+  }
   let policy: ReservaPolicy | null = null, invalid = '', preview = ''
   if (draft) {
     try {

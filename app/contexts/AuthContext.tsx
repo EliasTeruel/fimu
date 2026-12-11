@@ -1,7 +1,8 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { startAuthSync, type AuthState } from '@/lib/auth-session-sync'
 import type { User } from '@supabase/supabase-js'
 
 interface AuthContextType {
@@ -15,69 +16,21 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const supabase = createClient()
-  const [user, setUser] = useState<User | null>(null)
-  const [isAdmin, setIsAdmin] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [{ user, isAdmin, loading }, setAuth] = useState<AuthState>({ user: null, isAdmin: false, loading: true })
+  const sync = useRef<ReturnType<typeof startAuthSync> | null>(null)
 
   useEffect(() => {
-    // Verificar usuario inicial
-    async function getUser() {
-      try {
-        const { data: { user: currentUser } } = await supabase.auth.getUser()
-        setUser(currentUser)
-        
-        if (currentUser) {
-          // Verificar si es admin
-          try {
-            const res = await fetch(`/api/usuarios?supabaseId=${currentUser.id}`)
-            if (res.ok) {
-              const usuario = await res.json()
-              setIsAdmin(usuario.isAdmin)
-            }
-          } catch (error) {
-            console.error('Error al verificar admin:', error)
-          }
-        }
-      } catch (error) {
-        console.error('Error al obtener usuario:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    getUser()
-
-    // Suscribirse a cambios de autenticación
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        setUser(session?.user ?? null)
-        
-        if (session?.user) {
-          // Verificar si es admin cuando cambia la sesión
-          try {
-            const res = await fetch(`/api/usuarios?supabaseId=${session.user.id}`)
-            if (res.ok) {
-              const usuario = await res.json()
-              setIsAdmin(usuario.isAdmin)
-            }
-          } catch (error) {
-            console.error('Error al verificar admin:', error)
-          }
-        } else {
-          setIsAdmin(false)
-        }
-      }
-    )
-
+    const current = startAuthSync(supabase, setAuth)
+    sync.current = current
     return () => {
-      subscription.unsubscribe()
+      current.stop()
+      if (sync.current === current) sync.current = null
     }
   }, [supabase])
 
   const logout = async () => {
     await supabase.auth.signOut()
-    setUser(null)
-    setIsAdmin(false)
+    sync.current?.clear()
   }
 
   return (

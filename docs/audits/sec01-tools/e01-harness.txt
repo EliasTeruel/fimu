@@ -1,0 +1,7 @@
+'use client'
+import { useState } from 'react'
+import Home from '@/app/page'
+export default function Harness() {
+  const [mounted, setMounted] = useState(true)
+  return <><button style={{ position: 'fixed', zIndex: 1000, top: 0 }} onClick={() => setMounted(value => !value)}>Toggle catalog</button>{mounted && <Home />}</>
+}

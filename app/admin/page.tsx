@@ -3,15 +3,16 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
-import ReservaConfig from '@/app/components/ReservaConfig'
+import ReservaConfig from '@/app/components/ReservaConfigLoader'
 import Image from 'next/image'
-import { CldUploadWidget } from 'next-cloudinary'
+import CloudinaryUploadWidget from '@/app/components/CloudinaryUploadWidget'
+import { productUploadOptions } from '@/lib/cloudinary-upload-options'
 import Alert from '../components/Alert'
 import Confirm from '../components/Confirm'
 import Navbar from '../components/Navbar'
 import LoadingScreen from '../components/LoadingScreen'
 import Spinner from '../components/Spinner'
-import ImageEditor from '../components/ImageEditor'
+import ImageEditor from '../components/ImageEditorLoader'
 
 interface ProductoImagen {
   id?: number
@@ -157,7 +158,6 @@ export default function AdminPage() {
       const res = await fetch('/api/productos')
       if (res.ok) {
         const data = await res.json()
-        console.log('Productos cargados:', data)
         setProductos(Array.isArray(data) ? data : [])
       } else {
         setProductos([])
@@ -183,8 +183,6 @@ export default function AdminPage() {
   }
 
   const handleEdit = (producto: Producto) => {
-    console.log('Editando producto:', producto)
-    console.log('Imágenes del producto:', producto.imagenes)
     setEditandoId(producto.id)
     setEditingId(producto.id)
     setNombre(producto.nombre)
@@ -202,12 +200,9 @@ export default function AdminPage() {
   const agregarImagen = (url: string) => {
     // Verificar que la URL no exista ya
     if (imagenes.some(img => img.url === url)) {
-      console.log('Imagen ya existe, no se agrega duplicada:', url)
       return
     }
     
-    console.log('Agregando nueva imagen:', url)
-    console.log('Total de imágenes antes de agregar:', imagenes.length)
     
     setImagenes(prev => {
       const nuevaImagen: ProductoImagen = {
@@ -216,8 +211,6 @@ export default function AdminPage() {
         orden: prev.length
       }
       const nuevasImagenes = [...prev, nuevaImagen]
-      console.log('Total de imágenes después de agregar:', nuevasImagenes.length)
-      console.log('Nueva imagen:', nuevaImagen)
       return nuevasImagenes
     })
   }
@@ -225,7 +218,6 @@ export default function AdminPage() {
   // Función para agregar imagen directamente (sin editor)
   const handleImageSelect = (result: { info?: unknown }) => {
     if (result?.info && typeof result.info === 'object' && 'secure_url' in result.info && typeof result.info.secure_url === 'string') {
-      console.log('Imagen subida:', result.info.secure_url)
       agregarImagen(result.info.secure_url)
     }
   }
@@ -251,7 +243,6 @@ export default function AdminPage() {
       }
 
       const data = await response.json()
-      console.log('Imagen editada subida:', data.secure_url)
       
       // Si estamos editando una imagen existente, reemplazarla
       if (editingImageIndex !== null) {
@@ -306,12 +297,10 @@ export default function AdminPage() {
 
 
   const marcarComoPrincipal = (index: number) => {
-    console.log('Marcando imagen', index, 'como principal')
     const nuevasImagenes = imagenes.map((img, i) => ({
       ...img,
       esPrincipal: i === index
     }))
-    console.log('Nuevas imágenes con principal:', nuevasImagenes)
     setImagenes(nuevasImagenes)
   }
 
@@ -339,20 +328,19 @@ export default function AdminPage() {
 
     setGuardando(true)
     try {
-      if (editingId) {
-        // Actualizar
-        await fetch(`/api/productos/${editingId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(productoData),
+      const response = await fetch(editingId ? `/api/productos/${editingId}` : '/api/productos', {
+        method: editingId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(productoData),
+      })
+      if (!response.ok) {
+        setAlertConfig({
+          show: true,
+          message: 'No se pudo guardar el producto. Tus cambios se conservaron; puedes volver a intentarlo.',
+          type: 'error',
+          title: 'Error al guardar',
         })
-      } else {
-        // Crear
-        await fetch('/api/productos', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(productoData),
-        })
+        return
       }
 
       resetForm()
@@ -362,11 +350,10 @@ export default function AdminPage() {
         message: editingId ? 'Producto actualizado exitosamente' : 'Producto creado exitosamente',
         type: 'success'
       })
-    } catch (error) {
-      console.error('Error al guardar producto:', error)
+    } catch {
       setAlertConfig({
         show: true,
-        message: 'Error al guardar el producto',
+        message: 'No se pudo confirmar el guardado. Tus cambios se conservaron; comprueba la conexión y la lista de productos antes de reintentar.',
         type: 'error',
         title: 'Error'
       })
@@ -674,63 +661,15 @@ export default function AdminPage() {
                 )}
 
                 {/* Botón para agregar imágenes */}
-                <CldUploadWidget
+                <CloudinaryUploadWidget
                   uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}
-                  options={{
-                    multiple: true,
-                    maxFiles: 10,
-                    sources: ['local', 'url', 'camera'],
-                    showAdvancedOptions: false,
-                    cropping: false,
-                    maxImageFileSize: 10000000,
-                    maxImageWidth: 2000,
-                    maxImageHeight: 2000,
-                    clientAllowedFormats: ['jpg', 'jpeg', 'png', 'webp'],
-                    styles: {
-                      palette: {
-                        window: "#FFFFFF",
-                        windowBorder: "#000000",
-                        tabIcon: "#000000",
-                        menuIcons: "#5E18EB",
-                        textDark: "#000000",
-                        textLight: "#FFFFFF",
-                        link: "#5E18EB",
-                        action: "#000000",
-                        inactiveTabIcon: "#999999",
-                        error: "#FF0000",
-                        inProgress: "#5E18EB",
-                        complete: "#00CC00",
-                        sourceBg: "#FFFFFF"
-                      },
-                      fonts: {
-                        default: null,
-                        "'Poppins', sans-serif": {
-                          url: null,
-                          active: true
-                        }
-                      }
-                    },
-                    text: {
-                      'local.dd_title_single': 'Galería',
-                      'local.dd_title_multi': 'Galería',
-                      'camera.capture': 'Tomar Foto',
-                      'camera.title': 'Cámara',
-                      'url.inner_title': 'URL Pública',
-                    }
-                  }}
+                  options={productUploadOptions}
                   onSuccess={handleImageSelect}
+                  disabled={isUploadingEdited}
+                  className="w-full py-3 hover:bg-gray-100 transition-colors text-black font-medium text-base sm:text-lg border-2 border-black font-body uppercase tracking-wide bg-white"
                 >
-                  {({ open }: { open: () => void }) => (
-                    <button
-                      type="button"
-                      onClick={() => open()}
-                      className="w-full py-3 hover:bg-gray-100 transition-colors text-black font-medium text-base sm:text-lg border-2 border-black font-body uppercase tracking-wide bg-white"
-                      disabled={isUploadingEdited}
-                    >
-                      📸 Agregar Imágenes ({imagenes.length}/10)
-                    </button>
-                  )}
-                </CldUploadWidget>
+                  📸 Agregar Imágenes ({imagenes.length}/10)
+                </CloudinaryUploadWidget>
                 <p className="text-xs mt-2 text-gray-600 font-body">
                   💡 Puedes seleccionar hasta 10 imágenes a la vez. Usa el botón ✏️ Editar para ajustar cada imagen después de subirla.
                 </p>

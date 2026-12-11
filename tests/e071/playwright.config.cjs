@@ -1,0 +1,1 @@
+module.exports={testDir:'..',testMatch:'e01-catalogo.spec.cjs',workers:1,timeout:20000,outputDir:'/evidence/browser',reporter:[['list'],['json',{outputFile:'/evidence/browser-results.json'}]],use:{baseURL:'http://127.0.0.1:3106',headless:true,serviceWorkers:'block'}}

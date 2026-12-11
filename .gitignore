@@ -13,6 +13,11 @@
 # testing
 /coverage
 /.backups/
+# Local validation snapshots, dependencies, logs and review packages.
+/output/
+/npm-audit.json
+/docs/audits/**/*.log
+/docs/audits/lighthouse/
 
 # next.js
 /.next/
@@ -43,3 +48,5 @@ yarn-error.log*
 next-env.d.ts
 
 /app/generated/prisma
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

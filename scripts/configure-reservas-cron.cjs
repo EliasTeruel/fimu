@@ -6,7 +6,8 @@ const dotenv = require('dotenv')
 const root = path.resolve(__dirname, '..')
 dotenv.config({ path: path.join(root, '.env'), quiet: true })
 const { PrismaClient } = require('@prisma/client')
-const prisma = new PrismaClient({ log: [] })
+const { createPrismaAdapter } = require('../lib/prisma-adapter.cjs')
+const prisma = new PrismaClient({ adapter: createPrismaAdapter(process.env.DATABASE_URL), log: [] })
 const JOB = 'fimu-expirar-reservas'
 const command = `SELECT net.http_get(
   url := rtrim((SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'fimu_reservas_base_url'), '/') || '/api/cron/reservas',

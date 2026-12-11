@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
+import { useNativeDialog } from '../hooks/useNativeDialog'
 import Spinner from './Spinner'
 
 interface ContactoModalProps {
@@ -17,6 +18,8 @@ export interface ContactoData {
 }
 
 export default function ContactoModal({ onClose, onSubmit }: ContactoModalProps) {
+  const dialogRef = useNativeDialog()
+  const titleId = useId()
   const [nombre, setNombre] = useState('')
   const [apellido, setApellido] = useState('')
   const [telefono, setTelefono] = useState('')
@@ -63,21 +66,27 @@ export default function ContactoModal({ onClose, onSubmit }: ContactoModalProps)
   }
 
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      aria-busy={enviando}
+      onCancel={(event) => { event.preventDefault(); if (!enviando) onClose() }}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-transparent p-4 open:flex items-center justify-center"
       style={{ backgroundColor: 'rgba(0, 0, 0, 0.7)' }}
-      onClick={onClose}
+      onClick={(event) => { if (event.target === event.currentTarget) if (!enviando) onClose() }}
     >
       <div 
-        className="bg-white rounded-lg shadow-2xl max-w-md w-full p-6"
+        className="bg-white rounded-lg shadow-2xl max-w-md w-full p-6 max-h-full overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-2xl font-bold" style={{ color: '#1F0354' }}>
+          <h2 id={titleId} className="text-2xl font-bold" style={{ color: '#1F0354' }}>
             Datos de Contacto
           </h2>
           <button
             onClick={onClose}
+            disabled={enviando}
+            aria-label="Cerrar datos de contacto"
             className="text-gray-400 hover:text-gray-600 text-2xl font-bold"
           >
             ×
@@ -89,19 +98,20 @@ export default function ContactoModal({ onClose, onSubmit }: ContactoModalProps)
         </p>
 
         {error && (
-          <div className="mb-4 p-3 rounded-md border-2" style={{ backgroundColor: '#ffe6e6', borderColor: '#FF6012' }}>
+          <div role="alert" className="mb-4 p-3 rounded-md border-2" style={{ backgroundColor: '#ffe6e6', borderColor: '#FF6012' }}>
             <p className="text-sm" style={{ color: '#FF6012' }}>{error}</p>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-4">
             <div>
               <label htmlFor="nombre" className="block text-sm font-medium mb-1" style={{ color: '#1F0354' }}>
                 Nombre *
               </label>
               <input
                 id="nombre"
+                autoComplete="given-name"
                 type="text"
                 required
                 minLength={2}
@@ -120,6 +130,7 @@ export default function ContactoModal({ onClose, onSubmit }: ContactoModalProps)
               </label>
               <input
                 id="apellido"
+                autoComplete="family-name"
                 type="text"
                 required
                 minLength={2}
@@ -139,6 +150,7 @@ export default function ContactoModal({ onClose, onSubmit }: ContactoModalProps)
             </label>
             <input
               id="telefono"
+                autoComplete="tel"
               type="tel"
               required
               maxLength={20}
@@ -150,7 +162,7 @@ export default function ContactoModal({ onClose, onSubmit }: ContactoModalProps)
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-4">
             <div>
               <label htmlFor="redSocial" className="block text-sm font-medium mb-1" style={{ color: '#1F0354' }}>
                 Red Social
@@ -208,6 +220,6 @@ export default function ContactoModal({ onClose, onSubmit }: ContactoModalProps)
           </div>
         </form>
       </div>
-    </div>
+    </dialog>
   )
 }
