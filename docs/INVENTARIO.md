@@ -1,5 +1,17 @@
 # Inventario de documentación
 
+## Cambios del 13/12/2026
+
+CONTINUIDAD y CANDIDATO-Y-RECUPERACION se conservan como accesos breves. MEJORAS concentra la cronología. Los anexos de RC03 y E02 conservan recuperación y migración tipográfica. [Acta y detalle de cambios](../informes/2026-12-12-reorganizacion-documental/EJECUCION.md). [Seguridad](audits/SEGURIDAD-20261212.md) y [validación](audits/VALIDACION-20261212.md) del 12/12 son evidencias locales.
+
+- Retirado `docs/archivo/raiz/QUICKSTART.md`. Arranque repetido. [Referencia](PROYECTO.md). Objeto Git `bb27f01682e5acacde5d52b846bf7f579cec7452`.
+- Retirado `docs/archivo/raiz/EMPEZAR-AQUI.md`. Instrucciones iniciales reemplazadas. [Referencia](OPERACION.md). Objeto Git `f5bb1e6224f29d98b663cb3cd28d91c187139502`.
+- Retirado `docs/archivo/raiz/RESUMEN.md`. Resumen inicial superado. [Referencia](MEJORAS.md). Objeto Git `bf82321b9fcbdb0115d64391b6a28187760453a6`.
+- Retirado `docs/archivo/raiz/CHECKLIST.md`. Casos M1–M6 transferidos. [Referencia](PRUEBAS-MANUALES.md). Objeto Git `e6cf8c5123a0b0b32ff7e8af06ffadf43b4b86a1`.
+- Retirado `docs/audits/E00-TYPECHECK.log`. Log vacío sin diagnóstico. [Referencia](archivo/auditorias/E00-CIERRE-Y-PLAN-DE-OPTIMIZACION.md). Sin objeto en HEAD.
+
+## Registro de la organización anterior
+
 Consolidación: **04/12/2026**. Se reubicaron 64 documentos: 63 en archivo histórico y una referencia de tipografías. No se eliminaron documentos. Los originales previos a ajustar enlaces se conservaron con SHA-256 en output/docs-consolidation-20261204/before y plan.json (locales, no requeridos para navegar estas guías).
 
 ## Guías actuales
@@ -42,18 +54,18 @@ Los informes retenidos son evidencia de su fecha; el estado actual se lee en MEJ
 | `AUDITORIA-TECNICA-FIMU-2025.md` | [docs/archivo/raiz/AUDITORIA-TECNICA-FIMU-2025.md](archivo/raiz/AUDITORIA-TECNICA-FIMU-2025.md) | Histórico reemplazado; consultar guías actuales |
 | `BUGFIX-CRONOMETRO.md` | [docs/archivo/raiz/BUGFIX-CRONOMETRO.md](archivo/raiz/BUGFIX-CRONOMETRO.md) | Histórico reemplazado; consultar guías actuales |
 | `CARRITO-USUARIO.md` | [docs/archivo/raiz/CARRITO-USUARIO.md](archivo/raiz/CARRITO-USUARIO.md) | Histórico reemplazado; consultar guías actuales |
-| `CHECKLIST.md` | [docs/archivo/raiz/CHECKLIST.md](archivo/raiz/CHECKLIST.md) | Histórico reemplazado; consultar guías actuales |
+| `CHECKLIST.md` | `docs/archivo/raiz/CHECKLIST.md` (retirado) | Histórico reemplazado; consultar guías actuales |
 | `COMPONENTES-REUTILIZABLES.md` | [docs/archivo/raiz/COMPONENTES-REUTILIZABLES.md](archivo/raiz/COMPONENTES-REUTILIZABLES.md) | Histórico reemplazado; consultar guías actuales |
 | `DEPLOY.md` | [docs/archivo/raiz/DEPLOY.md](archivo/raiz/DEPLOY.md) | Histórico reemplazado; consultar guías actuales |
 | `EDITOR-IMAGENES.md` | [docs/archivo/raiz/EDITOR-IMAGENES.md](archivo/raiz/EDITOR-IMAGENES.md) | Histórico reemplazado; consultar guías actuales |
-| `EMPEZAR-AQUI.md` | [docs/archivo/raiz/EMPEZAR-AQUI.md](archivo/raiz/EMPEZAR-AQUI.md) | Histórico reemplazado; consultar guías actuales |
+| `EMPEZAR-AQUI.md` | `docs/archivo/raiz/EMPEZAR-AQUI.md` (retirado) | Histórico reemplazado; consultar guías actuales |
 | `FLUJO-MULTI-CLIENTE.md` | [docs/archivo/raiz/FLUJO-MULTI-CLIENTE.md](archivo/raiz/FLUJO-MULTI-CLIENTE.md) | Histórico reemplazado; consultar guías actuales |
 | `NOTIFICACIONES-WHATSAPP.md` | [docs/archivo/raiz/NOTIFICACIONES-WHATSAPP.md](archivo/raiz/NOTIFICACIONES-WHATSAPP.md) | Histórico reemplazado; consultar guías actuales |
 | `PAGOS-MERCADOPAGO.md` | [docs/archivo/raiz/PAGOS-MERCADOPAGO.md](archivo/raiz/PAGOS-MERCADOPAGO.md) | Histórico reemplazado; consultar guías actuales |
-| `QUICKSTART.md` | [docs/archivo/raiz/QUICKSTART.md](archivo/raiz/QUICKSTART.md) | Histórico reemplazado; consultar guías actuales |
+| `QUICKSTART.md` | `docs/archivo/raiz/QUICKSTART.md` (retirado) | Histórico reemplazado; consultar guías actuales |
 | `README.md` | [docs/archivo/raiz/README.md](archivo/raiz/README.md) | Histórico reemplazado; consultar guías actuales |
 | `RESERVAS-30MIN.md` | [docs/archivo/raiz/RESERVAS-30MIN.md](archivo/raiz/RESERVAS-30MIN.md) | Histórico reemplazado; consultar guías actuales |
-| `RESUMEN.md` | [docs/archivo/raiz/RESUMEN.md](archivo/raiz/RESUMEN.md) | Histórico reemplazado; consultar guías actuales |
+| `RESUMEN.md` | `docs/archivo/raiz/RESUMEN.md` (retirado) | Histórico reemplazado; consultar guías actuales |
 | `TIPOGRAFIAS.md` | [docs/archivo/raiz/TIPOGRAFIAS.md](archivo/raiz/TIPOGRAFIAS.md) | Histórico reemplazado; consultar guías actuales |
 | `TROUBLESHOOTING.md` | [docs/archivo/raiz/TROUBLESHOOTING.md](archivo/raiz/TROUBLESHOOTING.md) | Histórico reemplazado; consultar guías actuales |
 | `VERIFICAR-RESTRICCIONES.md` | [docs/archivo/raiz/VERIFICAR-RESTRICCIONES.md](archivo/raiz/VERIFICAR-RESTRICCIONES.md) | Histórico reemplazado; consultar guías actuales |
@@ -93,7 +105,7 @@ Los informes retenidos son evidencia de su fecha; el estado actual se lee en MEJ
 | `docs/audits/E05-IMPLEMENTACION.md` | [docs/audits/E05-IMPLEMENTACION.md](audits/E05-IMPLEMENTACION.md) | Informe fechado; respaldo técnico |
 | `docs/audits/E05-VALIDACION-20261201.md` | [docs/archivo/auditorias/E05-VALIDACION-20261201.md](archivo/auditorias/E05-VALIDACION-20261201.md) | Histórico reemplazado; consultar guías actuales |
 | `docs/audits/E06-ANALISIS.md` | [docs/archivo/auditorias/E06-ANALISIS.md](archivo/auditorias/E06-ANALISIS.md) | Histórico reemplazado; consultar guías actuales |
-| `docs/audits/E06-ESTADO.md` | [docs/audits/E06-ESTADO.md](audits/E06-ESTADO.md) | Informe fechado; respaldo técnico |
+| `docs/audits/E06-ESTADO.md` | [docs/archivo/auditorias/E06-ESTADO.md](archivo/auditorias/E06-ESTADO.md) | Informe fechado; respaldo técnico |
 | `docs/audits/E06-IMPLEMENTACION.md` | [docs/audits/E06-IMPLEMENTACION.md](audits/E06-IMPLEMENTACION.md) | Informe fechado; respaldo técnico |
 | `docs/audits/RC01-VERSION-REVISABLE-20261203.md` | [docs/audits/RC01-VERSION-REVISABLE-20261203.md](audits/RC01-VERSION-REVISABLE-20261203.md) | Informe fechado; respaldo técnico |
 | `docs/audits/RC02-GUARDADO-ADMIN-20261204.md` | [docs/audits/RC02-GUARDADO-ADMIN-20261204.md](audits/RC02-GUARDADO-ADMIN-20261204.md) | Informe fechado; respaldo técnico |

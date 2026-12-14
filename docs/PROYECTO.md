@@ -1,6 +1,6 @@
 # Proyecto y arquitectura
 
-Estado documental: 04/12/2026. Fuente: código local y [resultados consolidados](MEJORAS.md); no inspección del despliegue.
+Estado documental: 13/12/2026. Fuente: código local y [resultados consolidados](MEJORAS.md); no inspección del despliegue.
 
 ## Qué hace FIMU
 
@@ -12,7 +12,7 @@ La reserva y la confirmación administrativa de una venta no equivalen a un cobr
 
 | Pieza | Uso | Fuente |
 | --- | --- | --- |
-| Next.js 16.4.3 / React 19.2.0 / TypeScript | Interfaz y API con App Router | [package.json](../package.json), [app/](../app/) |
+| Next.js 16.4.5 / React 19.2.0 / TypeScript | Interfaz y API con App Router | [package.json](../package.json), [app/](../app/) |
 | Prisma 7.10.1 y adapter-pg | Acceso del servidor a PostgreSQL | [lib/prisma.ts](../lib/prisma.ts), [configuración CLI](../prisma.config.ts) |
 | Supabase Auth | Identidad de cuentas y cookies | [lib/supabase/](../lib/supabase/) |
 | Cloudinary | Almacenamiento y entrega de imágenes; widget encapsulado | [widget](../app/components/CloudinaryUploadWidget.tsx), [transformaciones](../lib/cloudinary-utils.ts) |

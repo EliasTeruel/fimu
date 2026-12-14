@@ -18,22 +18,7 @@ Consolidación del 04/12/2026: referencia conservada y contrastada con app/fonts
 
 `app/fonts/README.md` conserva procedencia, fecha y hashes de los seis archivos. La guía histórica `TIPOGRAFIAS.md` de la raíz queda sustituida por esta guía.
 
-## Archivos instalados y procedencia
-
-Los TTF son archivos originales, no fragmentos de cachés anteriores. Se validaron firma TrueType, checksum SFNT completo, familia interna, pesos, glifos españoles y carga real en Chrome. Manrope declara internamente `Manrope ExtraLight` porque su eje variable comienza en 200; cubre 200–800. Inter incluye los ejes de peso y tamaño óptico; Pacifico es regular 400.
-
-Archivos descargados el 26/10/2026 desde la rama `main` del repositorio oficial Google Fonts:
-
-| Origen oficial | Archivo original | Ruta instalada |
-|---|---|---|
-| [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) | `Manrope[wght].ttf` | `app/fonts/manrope/Manrope-variable.ttf` |
-| Misma carpeta de Manrope | `OFL.txt` | `app/fonts/manrope/OFL.txt` |
-| [Inter](https://github.com/google/fonts/tree/main/ofl/inter) | `Inter[opsz,wght].ttf` | `app/fonts/inter/Inter-variable.ttf` |
-| Misma carpeta de Inter | `OFL.txt` | `app/fonts/inter/OFL.txt` |
-| [Pacifico](https://github.com/google/fonts/tree/main/ofl/pacifico) | `Pacifico-Regular.ttf` | `app/fonts/pacifico/Pacifico-Regular.ttf` |
-| Misma carpeta de Pacifico | `OFL.txt` | `app/fonts/pacifico/OFL.txt` |
-
-Se conservan las tres licencias SIL OFL 1.1 completas, con autoría, cinco condiciones, terminación y disclaimer. No se consultó una API adicional para resolver el commit de `main`: los SHA-256 en `app/fonts/README.md` identifican exactamente los bytes incorporados. Para futuras sustituciones, conservar licencia y procedencia, y verificar familia, pesos y cobertura española. Los TTF se usan sin conversión.
+La [procedencia, licencias y hashes](../../app/fonts/README.md) se mantienen junto a los archivos. Ver [anexo histórico E02](../audits/E02-CIERRE.md) para la migración y [operación](../OPERACION.md) antes de validar cambios.
 
 ## Configuración local activa
 
@@ -162,49 +147,3 @@ Importar `extraFont` en `app/layout.tsx` y añadir `${extraFont.variable}` a la 
 ```
 
 Usar `<span className="font-extra">Texto especial</span>`. No volver a declarar el loader en cada componente.
-
-## Volver a la configuración anterior
-
-Antes de migrar, guardar copias de `app/layout.tsx` y `app/globals.css` del árbol de trabajo actual: contienen cambios previos que no deben perderse mediante `git restore` indiscriminado. Si la migración falla, restituir solo los fragmentos tipográficos desde esas copias, retirar el import de `./fonts` y volver a las declaraciones de Google y a las clases variables originales. La configuración original usa Black Ops One 400 (`--font-title`), Inter (`--font-body`) y Pacifico 400 (`--font-accent`), todos con `subsets: ['latin']` y `display: 'swap'`.
-
-Las copias de esta migración están en `output/typography-20261026/layout.before.tsx.txt` y `output/typography-20261026/globals.before.css`. Compararlas antes de restaurar para no eliminar cambios futuros. El rollback restaura también la dependencia de Google durante el build y su bloqueo offline conocido. Después de retirar el import, `app/fonts.ts` deja de estar conectado al layout; los assets pueden conservarse para retomar la migración.
-
-## Validación local
-
-Desde la raíz, sin instalaciones:
-
-```powershell
-node node_modules/typescript/bin/tsc --noEmit --incremental false
-node node_modules/eslint/bin/eslint.js app/layout.tsx app/fonts.ts
-rg -n 'Black_Ops_One|Black Ops One|blackOps|--font-title|--font-accent' app --glob '*.tsx' --glob '*.ts' --glob '*.css'
-```
-
-La búsqueda de referencias de código queda vacía (`rg` devuelve 1 cuando no encuentra coincidencias). Los alias `.font-title` y `.font-accent` son intencionados y no cargan la familia anterior. ESLint actual no tiene parser CSS ni Markdown. La comprobación específica `node output/typography-20261026/verify.cjs` valida binarios/licencias y 12 casos de cascada/carga en Chrome, con peticiones abortadas y sin servidor. Usa únicamente dependencias existentes; requiere Chrome. No se repitieron E01/E06.
-
-Para el build, usar únicamente `docs/audits/sec01-tools/verify-e021.cjs` en modo `build` con `E022_FINAL=1`, después de preparar la copia aislada `.next-sec01-validation` y un checkpoint que registre y revise los cambios tipográficos autorizados. El runner compara hashes del proyecto, la copia y `output/e022/source-checkpoint.json`: no regenerar ese checkpoint a ciegas ni desactivar las assertions. Conservar evidencia histórica antes de una nueva ejecución, ya que el runner escribe en `output/e022/build.log` y `build.result.json`. Mantener `e021-build-guard.cjs`, entorno sintético sin .env y servidor aislado detenido. Solo entonces ejecutar una vez:
-
-```powershell
-$env:E022_FINAL = '1'
-node docs/audits/sec01-tools/verify-e021.cjs build
-Remove-Item Env:E022_FINAL
-```
-
-No usar `npm run build` directo como sustituto del runner protegido. El build anterior falló al descargar fuentes de Google; el único build de esta migración terminó con exit 0. Los archivos locales eliminan la descarga de fuentes durante compilación. Para cambios posteriores hay que volver a verificar hashes y copia; no ejecutar a ciegas el script de preparación archivado, que compara específicamente con el baseline previo a esta migración.
-
-Tras disponer de una sesión local aislada autorizada, comprobar en DevTools las familias realmente renderizadas, las tres clases y h1–h6, precios, botones e inputs; revisar saltos de línea a 320, 390, 768 y 1280 px y acentos españoles. Cambiar una familia altera métricas y puede cambiar los saltos aun conservando tamaños y espaciados. No levantar servicios reales para esta revisión.
-
-## Resultado de esta entrega
-
-- TypeScript ejecutado: exit 0.
-- Lint relevante: exit 0, sin errores ni warnings finales (`app/fonts.ts`, `app/layout.tsx` y los dos scripts de evidencia). Se corrigió un warning inicial de variable no utilizada en el generador del informe.
-- Referencias antiguas: cero en código activo; tampoco se importa `next/font/google`. CSS compilado contiene las tres variables nuevas y no contiene Black Ops One.
-- Verificación específica: tres binarios auténticos, tres OFL completas, cobertura española, checksum SFNT y **12/12 comprobaciones de carga/cascada** con Chrome aislado. CSS no tipográfico preservado. No se ejecutaron regresiones E01/E06 ni servicios reales.
-- Build protegido existente: **una ejecución, exit 0, 33/33 páginas**. Prisma Client se generó localmente como parte del script existente; no hubo migraciones ni consultas a bases de datos. Advertencia previa de Next sobre `middleware`/`proxy`, fuera de alcance.
-- Integridad: 86 archivos previos contrastados antes de sincronizar; solo dos archivos funcionales existentes cambiaron, más `app/fonts.ts` y seis assets nuevos. Checkpoint actualizado a 93 archivos. Guards y runner sin modificaciones. Sin archivos .env en la copia.
-- Después del build solo se actualizó documentación, incluido `app/fonts/README.md` dentro del checkpoint. Se conservó el checkpoint exacto del build en `output/typography-20261026/source-checkpoint.build.json`, se sincronizó ese README y se verificaron nuevamente los 93 hashes sin recompilar.
-- Preflight inicial: no pudo leer el manifiesto ausente del build anterior fallido. No se desactivaron assertions. Después del único build, el preflight existente pasó con 93 archivos y seis transportes bloqueados.
-- Log incremental del build: 17 instalaciones del guard, dos intentos salientes denegados y dos conexiones IPC loopback permitidas para compilación. No se habilitaron conexiones externas; la protección existente es de proceso, no un firewall del sistema.
-- **E02.2 queda cerrada técnicamente** al resolver su bloqueo de build; conserva las validaciones funcionales previas. E02.3 no iniciada. La comprobación de fuentes es aislada, no una nueva regresión visual de toda la aplicación.
-- Evidencia: `output/e022/build.log`, `build.result.json`, `preflight.json` y `source-checkpoint.json`; respaldos históricos y comprobaciones en `output/typography-20261026/`. La única descarga realizada fue la de los seis archivos autorizados; sin instalaciones, .env, cambios de guards, servicios, commit, push ni deploy.
-
-E02.4-U (27/10/2026): los nombres locales Manrope-variable.ttf e Inter-variable.ttf sustituyen los nombres originales con corchetes; los archivos remotos de procedencia, bytes, licencias y configuración tipográfica se conservan.

@@ -1,5 +1,7 @@
 # ISSUE-017: probes de auditoría
 
+Desde el 12/12, I017-05 verifica el bloqueo de WhatsApp desactivado y el envío simulado sólo con habilitación explícita. El resto incluye casos que reproducen riesgos. Ver [cambio local](../../docs/audits/SEGURIDAD-20261212.md).
+
 Estos ocho casos afirman conductas observadas, incluidas brechas, para conservar una reproducción mínima. **Verde no significa seguridad corregida.** No forman parte del glob raíz de pruebas de aceptación. Si se implementan correcciones, revisar los probes y convertir las expectativas pertinentes en regresiones del comportamiento seguro.
 
 Usan handlers reales con Auth/cookies/DB simulados. Todas las entradas son sintéticas; Twilio se intercepta antes de importar. No llaman a Supabase, Cloudinary ni Twilio ni necesitan credenciales.

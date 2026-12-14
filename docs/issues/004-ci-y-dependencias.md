@@ -1,10 +1,10 @@
 # ISSUE-004 — Checks reproducibles de CI y revisión de dependencias
 
-Actualizado: **05/12/2026**.
+Actualizado: **13/12/2026**.
 
 | Campo | Valor |
 | --- | --- |
-| Estado | Pendiente — implementación y verificación |
+| Estado | Parches locales del 12/12 registrados. CI reproducible y nueva consulta de dependencias pendientes. |
 | Prioridad / momento | Alta, antes de publicar |
 | Responsable | Por asignar al iniciar |
 | Seguimiento central | [PENDIENTES.md](../PENDIENTES.md) |
@@ -70,3 +70,6 @@ Al terminar, actualizá este archivo y el mismo docs/PENDIENTES.md, además de l
 ## Registro de avance
 
 - 05/12/2026: ficha creada a partir de documentación vigente. No se ejecutá este pendiente al organizar las issues; el estado y la evidencia previos se describen arriba.
+
+
+Ver [parches y alcance del 12/12](../audits/SEGURIDAD-20261212.md) y [validación por corrida](../audits/VALIDACION-20261212.md).

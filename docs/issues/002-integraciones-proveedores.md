@@ -1,10 +1,10 @@
 # ISSUE-002 — Validar conexiones y proveedores reales de prueba
 
-Actualizado: **05/12/2026**.
+Actualizado: **13/12/2026**.
 
 | Campo | Valor |
 | --- | --- |
-| Estado | Pendiente — validación externa |
+| Estado | Pendiente de integración real. El control local de WhatsApp no certifica RLS, sesiones ni preset. |
 | Prioridad / momento | Alta, antes de certificar integración |
 | Responsable | Por asignar al iniciar |
 | Seguimiento central | [PENDIENTES.md](../PENDIENTES.md) |
@@ -71,3 +71,6 @@ Al terminar, actualizá este archivo y el mismo docs/PENDIENTES.md, además de l
 ## Registro de avance
 
 - 05/12/2026: ficha creada a partir de documentación vigente. No se ejecutá este pendiente al organizar las issues; el estado y la evidencia previos se describen arriba.
+
+
+Ver [parches y alcance del 12/12](../audits/SEGURIDAD-20261212.md) y [validación por corrida](../audits/VALIDACION-20261212.md).

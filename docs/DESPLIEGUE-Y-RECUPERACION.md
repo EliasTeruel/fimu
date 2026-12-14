@@ -1,10 +1,10 @@
 # Destino publicado y recuperación operativa
 
-Actualizado: **04/12/2026**. Estado: **procedimiento preparado; verificación remota y ensayo pendientes**. Esta guía complementa la [recuperación local del candidato](CANDIDATO-Y-RECUPERACION.md). No autoriza publicar, restaurar producción ni cambiar cron.
+Actualizado: **13/12/2026**. Estado: **procedimiento preparado; verificación remota y ensayo pendientes**. Esta guía complementa la [recuperación local del candidato](CANDIDATO-Y-RECUPERACION.md). No autoriza publicar, restaurar producción ni cambiar cron.
 
 ## Ficha del destino
 
-Última mejora funcional: [E08.2](audits/E082-AUTH-PROVIDER-20261205.md), snapshot review-20261205-r3, con E04.2, E07.1, OP02 y E08.1 anteriores. La ficha conserva la identidad del ZIP r15 revisado en RC03, no la del árbol actual. Preparar una nueva entrega antes de publicar: [ISSUE-021](issues/021-renovar-candidato.md). El trabajo operativo de esta guía se sigue en [ISSUE-001](issues/001-destino-y-recuperacion.md).
+Seguimiento en [ISSUE-021](issues/021-renovar-candidato.md) para entrega y [ISSUE-001](issues/001-destino-y-recuperacion.md) para recuperación.
 
 Completar con consultas de sólo lectura al hosting y proveedores. Registrar fecha, operador y referencia de evidencia sin secretos ni datos personales. «Pendiente» nunca equivale a «no existe».
 
@@ -13,8 +13,9 @@ Completar con consultas de sólo lectura al hosting y proveedores. Registrar fec
 | Tienda identificada históricamente | https://fimu2025.vercel.app; registro del 23/10 en la documentación archivada. Dominio y destino actuales pendientes de confirmar |
 | Hosting | Vercel según registro histórico; cuenta/equipo, proyecto y dominios asignados pendientes |
 | Versión que atiende producción | Pendiente: deployment ID, URL inmutable, estado, fecha y Git SHA de origen. Una respuesta HTTP 200 o un identificador de petición no identifica la versión |
-| Candidato local revisado | review-20261204-r15, fuentes; no desplegado por esta revisión. Base del diff: 8466df03105677fe4b4a14b3fe4fdaded3fccf20. El trabajo acumulado no tiene un commit propio |
-| Integridad del candidato | ZIP SHA-256: 739bf7dcace0bac80aa73d1d0a1a951787dba10d1ddc820a9750598ea29974e3. Ver [entrega](CANDIDATO-Y-RECUPERACION.md) |
+| Candidato local de revisión | review-20261212-r2. Antes de la reorganización coincidían los 392 archivos seleccionados con el manifiesto y sus rutas locales. La documentación cambió el 13/12. Ver [registro de ejecución](../informes/2026-12-12-reorganizacion-documental/EJECUCION.md). |
+| Candidato aprobado para publicar | NO VERIFICADO. No hay constancia de aprobación productiva en la evidencia revisada. |
+| Antecedente histórico | [RC03 y ZIP r15](audits/RC03-CANDIDATO-RECUPERACION-20261204.md). Recuperación de fuentes en copias. |
 | Versión de retorno | Pendiente: deployment ID anterior elegible, URL inmutable, origen, fecha, disponibilidad/retención y compatibilidad. HEAD y r12 no son retornos productivos confirmados |
 | Configuración del hosting | Pendiente: runtime Node, región, comandos de instalación/build, directorio raíz, scopes de variables y referencias a versiones de secretos. Registrar nombres y ubicación segura, nunca valores |
 | Base y Auth | Pendiente: referencia del proyecto Supabase, región, vínculo con el despliegue, plan, backups/PITR disponibles, fechas y retención efectiva |
@@ -23,7 +24,15 @@ Completar con consultas de sólo lectura al hosting y proveedores. Registrar fec
 | Operador y recuperación de acceso | Pendiente: responsable, suplente y acceso probado al hosting, backups y proveedores; ubicación segura de instrucciones de emergencia |
 | Pérdida y tiempo tolerables | Pendiente de decisión del propietario: RPO (pérdida máxima de datos) y RTO (tiempo máximo de recuperación). Medirlos en el ensayo antes de comprometerlos |
 
-La documentación operativa de esta etapa es posterior al ZIP r15: consultar esta carpeta para el procedimiento vigente. No se sobrescribe el paquete revisado.
+## Recuperación de fuentes locales
+
+1. Identificar versión afectada, síntoma y alcance. Conservar evidencia sin datos sensibles y detener cambios adicionales sobre ese alcance.
+2. Verificar hash del artefacto de recuperación y compatibilidad de runtime/configuración/esquema; preservar trabajo y archivos que no pertenezcan a ese artefacto.
+3. Reconstruir primero en un directorio aislado. Comparar conjunto de archivos, bajas y hashes. Probar la aplicación con entorno sintético o recursos de prueba autorizados.
+4. Si requiere una reversión de despliegue, confirmar el identificador real publicado y el artefacto anterior compatible, autorizar la operación y comprobar después los recorridos afectados.
+5. Si hay datos comprometidos, seguir un procedimiento de restauración de datos específico. Restaurar código no restaura pedidos, reservas, Auth ni imágenes externas.
+
+Contrastar checksum, manifiesto, bajas, inventario y diff con la versión probada. Revisar juntos adaptador, lock, esquema y cliente Prisma. Preservar cambios posteriores del editor y guardado. Para catálogo e imágenes revisar contratos de API y fixtures correspondientes. Consultar [operación](OPERACION.md) y la matriz histórica de RC03. Una recuperación de fuentes no restaura DB, Auth o imágenes.
 
 ## Antes de una publicación
 

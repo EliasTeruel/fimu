@@ -1,10 +1,10 @@
 # ISSUE-021 — Renovar candidato revisable con las mejoras actuales
 
-Actualizado: **05/12/2026**.
+Actualizado: **13/12/2026**.
 
 | Campo | Valor |
 | --- | --- |
-| Estado | Pendiente — preparación local |
+| Estado | Copia local r2 identificada. Faltan entrega actualizada y ensayo de recuperación. |
 | Prioridad / momento | Antes de entregar o publicar código actual |
 | Responsable | Por asignar al iniciar |
 | Seguimiento central | [PENDIENTES.md](../PENDIENTES.md) |
@@ -15,7 +15,7 @@ Renovar candidato revisable con las mejoras actuales. El entregable esperado es:
 
 ## Por qué está pendiente
 
-RC03 verificó el ZIP r15, pero E04.2, E07.1, OP02, E08.1 y E08.2 son posteriores. El snapshot validado más reciente es review-20261205-r3, no un nuevo ZIP RC03.
+RC03 verificó el ZIP r15, pero E04.2, E07.1, OP02, E08.1 y E08.2 son posteriores. La carpeta review-20261212-r2 coincidía en 392 archivos seleccionados antes de la reorganización documental. Revisar las diferencias posteriores. Faltan ZIP actualizado y ensayo propio.
 
 ## Cuándo abordarlo
 
@@ -35,7 +35,7 @@ Al cerrar el conjunto de mejoras que se quiera revisar; se puede preparar localm
 
 ## Documentación de apoyo
 
-- [CANDIDATO-Y-RECUPERACION.md](../CANDIDATO-Y-RECUPERACION.md)
+- [Ficha vigente](../DESPLIEGUE-Y-RECUPERACION.md) y [RC03 histórico](../audits/RC03-CANDIDATO-RECUPERACION-20261204.md)
 - [OPERACION.md](../OPERACION.md)
 - [audits/RC03-CANDIDATO-RECUPERACION-20261204.md](../audits/RC03-CANDIDATO-RECUPERACION-20261204.md)
 - [Reglas del repositorio](../../AGENTS.md) y [operación segura](../OPERACION.md).

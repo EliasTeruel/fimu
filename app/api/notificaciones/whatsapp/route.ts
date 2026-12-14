@@ -4,10 +4,13 @@ import { AccessError, accessResponse, requireAdmin } from '@/lib/api-identity'
 export async function POST(request: Request) {
   try {
     await requireAdmin()
+    if (process.env.RESERVA_WHATSAPP_ENABLED !== 'true') {
+      throw new AccessError(503, 'Las notificaciones de WhatsApp estan desactivadas')
+    }
     const { clienteNombre, productos, total } = await request.json()
     if (typeof clienteNombre !== 'string' || clienteNombre.length > 200 ||
         !Array.isArray(productos) || !productos.length || productos.length > 200 ||
-        productos.some(p => typeof p.nombre !== 'string' || p.nombre.length > 300 || !Number.isFinite(p.precio)) ||
+        productos.some(p => !p || typeof p.nombre !== 'string' || p.nombre.length > 300 || !Number.isFinite(p.precio)) ||
         !Number.isFinite(total)) throw new AccessError(400, 'Datos de notificación inválidos')
     const sid = process.env.TWILIO_ACCOUNT_SID, token = process.env.TWILIO_AUTH_TOKEN
     const from = process.env.TWILIO_WHATSAPP_NUMBER, to = process.env.NEXT_PUBLIC_ADMIN_WHATSAPP

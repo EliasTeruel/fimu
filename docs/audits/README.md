@@ -4,7 +4,7 @@ Son registros fechados de implementación y validación, no varias listas vigent
 
 | Tema | Informes |
 | --- | --- |
-| Catálogo y grilla | [E01](E01-IMPLEMENTACION.md), [E06 implementación](E06-IMPLEMENTACION.md), [E06 cierre](E06-ESTADO.md) |
+| Catálogo y grilla | [E01](E01-IMPLEMENTACION.md), [E06 implementación](E06-IMPLEMENTACION.md), [E06 cierre](../archivo/auditorias/E06-ESTADO.md) |
 | Imágenes y fuentes | [E02 cierre](E02-CIERRE.md), [comprobación de fuentes](E024-S-2026-10-27.md) |
 | SQL y datos del catálogo | [SQL](E034-SQL-20261201.md), [Prisma](E034-PRISMA-20261201.md), [rendimiento](E034-RENDIMIENTO-20261201.md), [imágenes acotadas](E035-IMAGENES-20261204.md) |
 | Modal y editor | [E05 implementación](E05-IMPLEMENTACION.md), [E05 Docker](E05-DOCKER-20261201.md), [E04 experimentos públicos](E04-DOCKER-20261202.md), [editor bajo demanda](E041-EDITOR-ADMIN-20261204.md) |
@@ -21,3 +21,8 @@ Son registros fechados de implementación y validación, no varias listas vigent
 | Fichas de pendientes | [DOC02: issues y prompts](DOC02-ISSUES-20261205.md) |
 
 Las carpetas de herramientas dentro de audits permanecen aquí porque otros ejecutores las usan. No son manuales de producción. Los baselines y estados reemplazados se encuentran en [archivo](../archivo/README.md). Los enlaces a output/.backups son evidencias locales y pueden no existir en otro checkout; no deben publicarse respaldos privados para hacerlos resolubles.
+
+## Evidencia local del 12/12/2026
+
+- [Seguridad](SEGURIDAD-20261212.md) documenta WhatsApp y versiones, con proveedores pendientes.
+- [Validación](VALIDACION-20261212.md) separa los controles de r1 de las pruebas de r3 y especifica límites E2E.

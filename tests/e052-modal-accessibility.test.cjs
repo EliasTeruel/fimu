@@ -18,6 +18,7 @@ for (const [name, file] of Object.entries({
 for (const [name, file] of Object.entries({
   modal: 'app/components/ProductoModal.tsx',
   './Alert': 'app/components/Alert.tsx',
+  '../hooks/useNativeDialog': 'app/hooks/useNativeDialog.ts',
   './Spinner': 'app/components/Spinner.tsx',
   '@/lib/cloudinary-utils': 'lib/cloudinary-utils.ts',
 })) modules[name] = ts.transpileModule(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), {

@@ -134,7 +134,7 @@ Los dos fallos previos al navegador (escape de ruta Windows en NODE_OPTIONS, loo
 
 Lint final exit 0 con **cinco warnings anteriores**; TypeScript sin emisión exit 0; git diff --check exit 0. Logs separados en output/e06. No se ejecutó nuevamente suite E01 de 133 ni generate/build: no hay cambios funcionales y se necesita conservar exactamente el CSS compilado de baseline. El build 33/33 es **antecedente E01**, no ejecución nueva E06. No se instalaron dependencias ni se ejecutó npm audit.
 
-Archivos propios: este informe, [E06-ESTADO.md](../../audits/E06-ESTADO.md), test/config y dos herramientas enlazadas; evidencia JSON/log/PNG en output/e06. Sin cambios en app/lib/CSS/configuración/dependencias, .env, infraestructura o datos reales. Sin commit/push/deploy, E02/E05/E06.2.
+Archivos propios: este informe, [E06-ESTADO.md](E06-ESTADO.md), test/config y dos herramientas enlazadas; evidencia JSON/log/PNG en output/e06. Sin cambios en app/lib/CSS/configuración/dependencias, .env, infraestructura o datos reales. Sin commit/push/deploy, E02/E05/E06.2.
 
 ## Próxima acción exacta
 

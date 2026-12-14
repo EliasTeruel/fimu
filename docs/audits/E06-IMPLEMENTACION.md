@@ -46,7 +46,7 @@ Archivos propios de E06.5:
 | Archivo | Cambio |
 |---|---|
 | docs/audits/E06-IMPLEMENTACION.md | Este informe de cierre |
-| docs/audits/E06-ESTADO.md | Estado vigente y próximos pasos, preservando historia |
+| [E06-ESTADO.md](../archivo/auditorias/E06-ESTADO.md) | Bitácora histórica de la etapa |
 | docs/audits/sec01-tools/verify-e065.cjs | Runner derivado de E06.4, entorno sintético y logs separados |
 | docs/audits/sec01-tools/verify-e065-layout.cjs | Runner de producción con guard existente; exige los 85 hashes E06.4 sin excepciones |
 | tests/e065-e01.config.cjs | Ejecuta 22 E01, 10 hooks SEC01 y 7 Cloudinary con mocks |

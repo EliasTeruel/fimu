@@ -35,3 +35,20 @@ La recuperación es de fuentes: no se probó arranque de una versión vieja, dow
 Destino local: output/review-20261204-r15 y output/fimu-review-20261204-r15.zip, con checksum externo. Source/manifiesto/inventario/patch, exclusiones/escaneo heurístico, resumen de validación y recuperación. R12 y anteriores preservados. Sin build ni node_modules, secretos, respaldos privados o logs completos en el ZIP.
 
 No hubo staging, commit, push, deploy, migraciones, cron, mensajes ni acceso a proveedores. El punto de revisión local queda cerrado; definición del despliegue y recuperación operativa se conserva como pendiente separado.
+
+## Anexo histórico incorporado el 13/12/2026
+
+Extraído de CANDIDATO-Y-RECUPERACION del 04/12. Alcance exclusivo de RC03. La base del patch era 8466df03105677fe4b4a14b3fe4fdaded3fccf20. Se registraron 25 bajas por traslados. La comparación con r13 cubrió código, pruebas, dependencias y configuración. Se ensayaron aplicación y reversión en copia y recuperación de las 320 fuentes de r12, sin arrancar la aplicación ni restaurar datos. Git puede normalizar CRLF/LF. [ZIP histórico](../../output/fimu-review-20261204-r15.zip) y [checksum](../../output/fimu-review-20261204-r15.zip.sha256).
+
+Preparar cualquier reversión como un candidato nuevo, con copia previa y pruebas pertinentes. Nunca aplicar el patch inverso acumulado sobre un árbol de trabajo con cambios posteriores.
+
+| Cambio | Unidad que debe revisarse junta | Referencia / condición antes de revertir |
+| --- | --- | --- |
+| Editor E04.1 | Import de administración y ImageEditorLoader | Checkpoint output/e041-20261204/checkpoint.json. Revertir sólo el import, no todo admin/page.tsx: conserva la corrección de guardado y cambios posteriores. Probar abrir/guardar/cancelar |
+| Imágenes E03.5 | Helper catálogo y fixtures/expectativas de consulta | output/e035-20261204/checkpoint.json. Mantener contrato público y snapshot; repetir contratos SQL/Prisma si cambia la consulta |
+| Guardado RC02 | Handler de guardado y pruebas asociadas | output/admin-save-20261204/checkpoint.json. El estado anterior pierde borrador ante error: preferir corrección hacia adelante, no reintroducirlo sin decisión explícita |
+| Prisma 7 | package/lock, config/schema, adaptador, cliente generado y scripts operativos | output/prisma7-adoption-20261203/manifest.json. No bajar sólo una dependencia; requiere nueva instalación/generación aislada e integración. No ejecutar migraciones para revertir configuración de runtime |
+| Catálogo, grilla, imágenes y modal | Páginas/hooks/componentes/helpers/APIs y pruebas que comparten contratos | Informes E01/E02/E03/E05/E06. No mezclar consumidores viejos con endpoints nuevos; preferir un artefacto completo validado y repetir pruebas de invitado/identidad/disponibilidad |
+| Documentación y empaquetado | Traslados/índice/enlaces y tratamiento de bajas en el empaquetador | output/docs-consolidation-20261204/plan.json. R12 es referencia exacta de fuentes anterior a la reorganización; no restaurar documentos viejos como instrucciones vigentes |
+
+Las referencias de checkpoints son locales y no garantizan por sí solas un rollback ejecutable. El ensayo de esta revisión probó recuperación de fuentes completas y reversión del diff, no todas las combinaciones de reversiones parciales ni su arranque contra proveedores reales.

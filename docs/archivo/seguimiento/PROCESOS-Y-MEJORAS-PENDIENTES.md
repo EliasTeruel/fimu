@@ -29,7 +29,7 @@ Las optimizaciones de JavaScript compartido, fuentes y renders quedan condiciona
 | RC01 — versión revisable | Preparada localmente: fuentes, diff, hashes, checkpoint y 366 pruebas aprobadas en conjunto; revisión y publicación pendientes | [Informe RC01](../../audits/RC01-VERSION-REVISABLE-20261203.md) |
 | RC02 — guardado administrativo | Corregido y validado; incluido en candidato r12 | [Informe RC02](../../audits/RC02-GUARDADO-ADMIN-20261204.md) |
 | E01 — catálogo independiente de sesión, concurrencia y reintento | Implementado y validado localmente | [Estado E01](../auditorias/E01-ESTADO.md) |
-| E06 — grilla, skeleton, scroll y navegación | Implementado y validado localmente | [Estado E06](../../audits/E06-ESTADO.md) |
+| E06 — grilla, skeleton, scroll y navegación | Implementado y validado localmente | [Estado E06](../auditorias/E06-ESTADO.md) |
 | E02 — imágenes responsive, fallback, zoom y fuentes locales | Cerrado localmente; CDN y dispositivos reales pendientes | [Cierre E02](../../audits/E02-CIERRE.md) |
 | E03 — paginación en PostgreSQL | Validación SQL, Prisma/concurrencia y rendimiento terminada | [Mediciones E03](../../audits/E034-RENDIMIENTO-20261201.md) |
 | E03.5 — imágenes acotadas | Implementada y validada; incluida en r12; conserva evidencia de 19 contratos DB y 600 muestras/76 planes | [E03.5](../../audits/E035-IMAGENES-20261204.md) |

@@ -1,10 +1,10 @@
 # ISSUE-017 — Revisar abuso y seguridad de integración
 
-Actualizado: **05/12/2026**.
+Actualizado: **13/12/2026**.
 
 | Campo | Valor |
 | --- | --- |
-| Estado | Auditoría local con hallazgos; correcciones propuestas y validación externa pendientes |
+| Estado | Abierta. A17-01 y A17-02 pendientes. A17-04 parcial. |
 | Prioridad / momento | Antes de publicar nuevas superficies sensibles |
 | Responsable | Auditoría local: Codex; decisiones de remediación y proveedores: por asignar |
 | Seguimiento central | [PENDIENTES.md](../PENDIENTES.md) |
@@ -68,7 +68,11 @@ Conservá los cambios locales y el carrito de invitados. No leas ni copies .env,
 Al terminar, actualizá este archivo y el mismo docs/PENDIENTES.md, además de las guías afectadas. Registrá cambios, validación pertinente, evidencia, límites y estado real; no marques completo si resta algún criterio de aceptación.
 ```
 
-## Registro de avance
+## Estado por hallazgo al 13/12/2026
+
+A17-01 (alta de perfiles) y A17-02 (renovación repetida) siguen abiertos. A17-03 requiere comprobar navegador y métodos con escritura. A17-04 tiene [interruptor verificado en código local](../audits/SEGURIDAD-20261212.md). Cuotas y deduplicación siguen abiertas. A17-05 (imágenes) y A17-06 (errores internos) siguen pendientes. Sin certificación remota.
+
+## Registro histórico de avance
 
 - 05/12/2026: ficha creada a partir de documentación vigente. No se ejecutá este pendiente al organizar las issues; el estado y la evidencia previos se describen arriba.
 - 05/12/2026: [informe de auditoría](../audits/ISSUE017-ABUSO-20261205.md) y [probes aislados](../../tests/issue017/README.md). Prioridad alta: alta de perfiles sin identidad verificada y renovación de reservas sin producto nuevo. También se documentan defensa CSRF incompleta, opt-out no compartido en WhatsApp, límites de imágenes y detalles de errores. Las condiciones y límites de cada evidencia constan en el informe; no se afirmó toma de cuentas ni explotación productiva.

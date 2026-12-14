@@ -153,7 +153,7 @@ SEO: metadata local title/description y `lang=es` presentes (`app/layout.tsx:29`
 | Control/comando | Resultado | Evidencia y alcance |
 |---|---|---|
 | `npm.cmd run lint` | **Falla**,2 errores+2 warnings | [E00-LINT.log](../../audits/E00-LINT.log): require prohibido en `.backups/verify-reservas-cron.cjs:1,2`; warnings ImageEditor`:159` y middleware Supabase`:18`. Ya existían. Aviso baseline-browser-mapping desactualizado |
-| `node node_modules/typescript/bin/tsc --noEmit --incremental false` | **Pasa**,exit0 | [E00-TYPECHECK.log](../../audits/E00-TYPECHECK.log), vacío por éxito. Ejecutado antes de crear copia de build; no hay script typecheck en package.json |
+| `node node_modules/typescript/bin/tsc --noEmit --incremental false` | **Pasa**,exit0 | E00-TYPECHECK.log (retirado el 13/12 con cero bytes, resultado según registro original). Ejecutado antes de crear copia de build; no hay script typecheck en package.json |
 | `npm.cmd run test:security` | **44/44 pasan** | [E00-SECURITY-TESTS.log](../../audits/E00-SECURITY-TESTS.log). Identidad/autorización con mocks; sin DB real |
 | `npm.cmd run test:reservas` | **44/44 pasan**,40 tests raíz/subtests | [E00-RESERVAS-TESTS.log](../../audits/E00-RESERVAS-TESTS.log). Unitarias/integración existentes, PGlite en memoria y datos sintéticos; ninguna migración en DB real |
 | `node docs/audits/e00-tools/build-isolated.cjs` → `npm.cmd run build` | **Falla en prisma generate**,EPERM rename DLL, incluso con permisos ampliados | [E00-BUILD.log](../../audits/E00-BUILD.log). Posible bloqueo de archivo Windows; no se terminó ningún proceso ajeno para desbloquearlo. No afirmar build habitual aprobado |

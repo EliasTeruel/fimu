@@ -1,6 +1,6 @@
 # Operación, validación y entregas
 
-Revisión documental: 05/12/2026. Esta guía describe el procedimiento vigente; no certifica la configuración actual de servicios externos.
+Revisión documental: 13/12/2026. Esta guía describe el procedimiento vigente; no certifica la configuración actual de servicios externos.
 
 ## Antes de ejecutar algo
 
@@ -8,7 +8,7 @@ El entorno local fue informado como compartido con producción; no se inspeccion
 
 La vía usada para validar es una copia permitida de fuentes en Docker sin red, con URLs/claves sintéticas y servicios simulados o PostgreSQL descartable. No se monta el socket Docker. Los informes detallan sus límites. Las pruebas de integración externa necesitan recursos de prueba definidos y alcance autorizado.
 
-**Notificaciones, revisión ISSUE-017 (05/12):** `RESERVA_WHATSAPP_ENABLED=false` inhibe la notificación de expiración, pero el POST administrativo `/api/notificaciones/whatsapp` no consulta esa opción. Hasta corregirlo, el aislamiento debe incluir ausencia de credenciales reales, proveedor simulado y red bloqueada; no confiar sólo en el flag. El [informe de abuso](audits/ISSUE017-ABUSO-20261205.md) contiene evidencia, límites y propuestas; no autoriza cambios de proveedor ni tráfico productivo.
+**WhatsApp** · El [control local del 12/12](audits/SEGURIDAD-20261212.md) exige administrador antes de comprobar la habilitación explícita en el POST. Expiraciones también exige habilitación. Mantener proveedores simulados, sin credenciales reales y con red bloqueada. Configuración remota, cuotas y deduplicación siguen pendientes.
 
 ## Qué herramientas usar
 
@@ -56,13 +56,13 @@ La [guía de despliegue y recuperación operativa](DESPLIEGUE-Y-RECUPERACION.md)
 4. Resolver los [requisitos previos a publicación](PENDIENTES.md), definir rollback y revisar el resultado concreto.
 5. Publicar sólo dentro del alcance autorizado; después comprobar la versión desplegada y los recorridos previstos.
 
-El candidato vigente para revisión es **r15**, con documentación consolidada y [recuperación por cambio](CANDIDATO-Y-RECUPERACION.md). R12 sigue intacto como referencia anterior. Se ensayó aplicación/reversión del patch y recuperación exacta de fuentes r12 en copias; no una restauración productiva. No usar git reset/clean sobre el trabajo acumulado.
+Consultar la [ficha de candidato y recuperación](DESPLIEGUE-Y-RECUPERACION.md) y el [ensayo histórico de fuentes RC03](audits/RC03-CANDIDATO-RECUPERACION-20261204.md). No aplicar cambios inversos sobre trabajo posterior.
 
 ## Evidencia y conservación
 
-Última revisión local: E07.1, snapshot r20 y laboratorio [tests/e071](../tests/e071/README.md). Se usa el mismo aislamiento; la comparación de latencia tiene respuestas simuladas y no certifica hosting/DB. El ZIP r15 no contiene E04.2 ni E07.1.
+El 12/12 se registraron [Prisma, lint, compilación y tipos en r1 y 431 pruebas aprobadas en r3](audits/VALIDACION-20261212.md). La suite de r1 falló. R3 sólo ejecutó pruebas e incluye casos que reproducen riesgos. Quedan pendientes recorridos E2E completos y comprobaciones remotas.
 
-E04.2 es posterior a r15 y tiene snapshot de validación r18, sin ZIP nuevo. El laboratorio [tests/e042](../tests/e042/README.md) compara la carga de ReservaConfig y verifica errores/foco/guardado. Sus mocks no reemplazan la validación de proveedores.
+Los laboratorios [E07.1](../tests/e071/README.md) y [E04.2](../tests/e042/README.md) emplean simulaciones. Sus resultados se limitan a esos escenarios.
 
 Los informes en audits son versionables. output y .backups son locales e ignorados: su presencia no está garantizada en otra computadora. Un archivo de respaldo no demuestra por sí mismo que la restauración funciona. No mover respaldos con usuarios/contactos al repositorio ni al archivo documental.
 

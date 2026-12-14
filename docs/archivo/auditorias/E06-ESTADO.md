@@ -1,4 +1,6 @@
-> **Informe técnico fechado.** Conserva resultados y condiciones de esa etapa; sus pendientes históricos no sustituyen el [estado consolidado](../MEJORAS.md) ni la [cola vigente](../PENDIENTES.md).
+> **Archivo histórico · 13/12/2026.** Los estados siguientes pertenecen a E06. Ver [implementación](../../audits/E06-IMPLEMENTACION.md) y [pendientes actuales](../../PENDIENTES.md).
+
+> **Informe técnico fechado.** Conserva resultados y condiciones de esa etapa; sus pendientes históricos no sustituyen el [estado consolidado](../../MEJORAS.md) ni la [cola vigente](../../PENDIENTES.md).
 
 # E06 — Estado recuperable
 
@@ -16,7 +18,7 @@ E06.1–E06.4 confirmadas mediante documentación, código real y 85 hashes E06.
 - Preflight: 85 hashes sin excepciones y seis transportes bloqueados. Probes API/optimizador/admin 451. APIs/imágenes/proveedores simulados, sin servicios de negocio reales ni credenciales. Dev registra fallos de descarga de Google Fonts/fallback; no se usa para la matriz visual. Guard Node no equivale a firewall de SO.
 - Servidores propios detenidos; puertos 3102/3106 comprobados cerrados. Fixtures y tipos dev retirados de la copia; build final sin rutas de prueba. Sin cambios a .env, dependencias, APIs, carrito, reservas, imágenes o modal.
 
-Informe: [E06-IMPLEMENTACION.md](E06-IMPLEMENTACION.md). Evidencias: output/e065/final-verification.json, after/results.json, e01/browser.results.json, axe-summary.json, route-probes.json, logs y capturas. Runners nuevos verify-e065.cjs / verify-e065-layout.cjs y configuraciones tests/e065-e01.config.cjs / e065-layout.config.cjs; suites y runners anteriores intactos.
+Informe: [E06-IMPLEMENTACION.md](../../audits/E06-IMPLEMENTACION.md). Evidencias: output/e065/final-verification.json, after/results.json, e01/browser.results.json, axe-summary.json, route-probes.json, logs y capturas. Runners nuevos verify-e065.cjs / verify-e065-layout.cjs y configuraciones tests/e065-e01.config.cjs / e065-layout.config.cjs; suites y runners anteriores intactos.
 
 Pendientes fuera de alcance: **E02**, variantes por ancho/DPR, nitidez/bytes y política de zoom; **E05**, semántica del diálogo, foco inicial/contención/retorno, Escape/capas y controles del modal. Observación actual: dialogs=0, focus=BUTTON, Escape no cierra; no es conformidad. Lector de pantalla, dispositivos físicos, navegadores adicionales y proveedores reales pendientes. Separación de entornos sigue pospuesta.
 
@@ -94,7 +96,7 @@ Pendientes fuera de alcance: accesibilidad de tarjetas, carrito, contraste y sem
 ## E06.2 — completada y validada localmente, 26/10/2026
 **E06.2 completada. Sin bloqueos locales. E06.3 no iniciada; publicación no autorizada.** Estado vigente en este apartado; los checkpoints y E06.1 inferiores conservan historia.
 
-Autorizada exclusivamente corrección responsive R01–R03. Archivos funcionales: [ProductoGrid.tsx](../../app/components/ProductoGrid.tsx) (clases literales), [page.tsx](../../app/page.tsx) (misma grilla durante carga), [ProductoSkeleton.tsx](../../app/components/ProductoSkeleton.tsx) (geometría acorde a tarjeta), [ProductoCard.tsx](../../app/components/ProductoCard.tsx) (reflow de precio/badge). Matriz aprobada: 2 columnas hasta 767, 3 desde 768, 4 desde 1024, gap 16; corresponde al contrato existente, no elección arbitraria.
+Autorizada exclusivamente corrección responsive R01–R03. Archivos funcionales: [ProductoGrid.tsx](../../../app/components/ProductoGrid.tsx) (clases literales), [page.tsx](../../../app/page.tsx) (misma grilla durante carga), [ProductoSkeleton.tsx](../../../app/components/ProductoSkeleton.tsx) (geometría acorde a tarjeta), [ProductoCard.tsx](../../../app/components/ProductoCard.tsx) (reflow de precio/badge). Matriz aprobada: 2 columnas hasta 767, 3 desde 768, 4 desde 1024, gap 16; corresponde al contrato existente, no elección arbitraria.
 
 ### Matriz antes/después — portada y accesorios
 Medidas de ambas rutas coincidentes. Cajas de imágenes cuadradas y object-contain preservados, gap 16 px. Sin overflow horizontal documental antes ni después: el defecto corregido de overflow era el recorte interno del badge. Precio y badge quedan contenidos en las 16 mediciones, incluido precio extremo de fixture. CSS final verificado con reglas mobile/tablet/desktop y gap presentes.
@@ -117,7 +119,7 @@ Skeleton: diferencia de altura respecto de tarjeta disponible pasa de +44 px a 0
 
 Lint exit 0 con cinco warnings previos; TypeScript sin emisión exit 0; Prisma generate incluido en build aislado; **build final 33/33 exit 0**, sin rutas fixture. git diff --check exit 0. Aviso previo de convención middleware deprecada permanece. Se usó caché de fuentes existente; no se certifica build desde caché vacía. Dev aislado puede emitir avisos de Google Fonts; medición responsive se hizo sobre build, con fuentes locales listas.
 
-Evidencias: [comparación DOM/CSS](../../output/e062/responsive-comparison.json), [baseline responsive final](../../output/e062/layout/baseline.json), [39 UI E01](../../output/e062/e01/browser.results.json), [build final](../../output/e062/isolated-build.e062.log), [integridad](../../output/e062/final-verification.json), [captura móvil](../../output/e062/layout/home-320.png), [captura escritorio](../../output/e062/layout/home-1280.png). Ambas capturas revisadas visualmente; también se conservan accesorios y 390/1920.
+Evidencias: [comparación DOM/CSS](../../../output/e062/responsive-comparison.json), [baseline responsive final](../../../output/e062/layout/baseline.json), [39 UI E01](../../../output/e062/e01/browser.results.json), [build final](../../../output/e062/isolated-build.e062.log), [integridad](../../../output/e062/final-verification.json), [captura móvil](../../../output/e062/layout/home-320.png), [captura escritorio](../../../output/e062/layout/home-1280.png). Ambas capturas revisadas visualmente; también se conservan accesorios y 390/1920.
 
 ### Herramientas, aislamiento y preservación
 Añadidos verify-e062.cjs, verify-e062-layout.cjs y configuraciones tests/e062-e01.config.cjs / e062-layout.config.cjs. Adaptan runners existentes y guard E06 sin modificar contratos anteriores. tests/e06-layout.spec.cjs admite E06_EVIDENCE_DIR opcional para no sobrescribir baseline E06.1; por defecto conserva comportamiento previo. Encabezados heredados de algunos logs dicen SEC01.3/E06.1: ruta output/e062, comando y timestamp identifican esta ejecución de cambios responsive.

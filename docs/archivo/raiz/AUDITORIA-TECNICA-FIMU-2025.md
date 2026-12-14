@@ -282,7 +282,7 @@ Severidad: CRÍTICA
 
 ### Estado de la documentación
 
-La documentación base en [README.md](README.md) describe el proyecto y su stack de forma útil. El proyecto además tiene un conjunto de archivos de referencia y administración (por ejemplo, [CARRITO-USUARIO.md](CARRITO-USUARIO.md), [CHECKLIST.md](CHECKLIST.md), [DEPLOY.md](DEPLOY.md), etc.) que muestran una estructura de documentación activa.
+La documentación base en [README.md](README.md) describe el proyecto y su stack de forma útil. El proyecto además tiene un conjunto de archivos de referencia y administración (por ejemplo, [CARRITO-USUARIO.md](CARRITO-USUARIO.md), CHECKLIST.md (retirado el 13/12, [matriz sucesora](../../PRUEBAS-MANUALES.md)), [DEPLOY.md](DEPLOY.md), etc.) que muestran una estructura de documentación activa.
 
 ### Problemas de documentación
 

@@ -72,7 +72,7 @@ test('I017-04 repeat reservation with no new product extends the existing reserv
   assert.ok(p.reservaExpiraEn.getTime() > initialExpiry + 20 * 60000)
 })
 
-test('I017-05 notification endpoint ignores expiration opt-out and sends each repeated request to a stub', async () => {
+test('I017-05 notification endpoint respects opt-out and only sends when explicitly enabled', async () => {
   const originalLoad = Module._load
   const keys = ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_WHATSAPP_NUMBER', 'NEXT_PUBLIC_ADMIN_WHATSAPP', 'RESERVA_WHATSAPP_ENABLED']
   const previous = Object.fromEntries(keys.map(key => [key, process.env[key]]))
@@ -87,11 +87,14 @@ test('I017-05 notification endpoint ignores expiration opt-out and sends each re
     const f = fixture({ user: { id: 'synthetic-admin' }, admin: true })
     const route = f.load('app/api/notificaciones/whatsapp/route.ts')
     const body = { clienteNombre: 'Synthetic', productos: [{ nombre: 'Fixture', precio: 1 }], total: 1 }
-    for (let i = 0; i < 2; i++) assert.equal((await route.POST(request('/api/notificaciones/whatsapp', 'POST', body))).status, 200)
-    assert.equal(sends, 2)
+    for (let i = 0; i < 2; i++) assert.equal((await route.POST(request('/api/notificaciones/whatsapp', 'POST', body))).status, 503)
+    assert.equal(sends, 0)
+    process.env.RESERVA_WHATSAPP_ENABLED = 'true'
+    assert.equal((await route.POST(request('/api/notificaciones/whatsapp', 'POST', body))).status, 200)
+    assert.equal(sends, 1)
     const denied = fixture({ user: null, token: null })
     assert.equal((await denied.load('app/api/notificaciones/whatsapp/route.ts').POST(request('/api/notificaciones/whatsapp', 'POST', body))).status, 401)
-    assert.equal(sends, 2)
+    assert.equal(sends, 1)
   } finally {
     Module._load = originalLoad
     for (const key of keys) { if (previous[key] === undefined) delete process.env[key]; else process.env[key] = previous[key] }

@@ -1,10 +1,10 @@
 # ISSUE-001 — Destino publicado, respaldos y recuperación operativa
 
-Actualizado: **05/12/2026**.
+Actualizado: **13/12/2026**.
 
 | Campo | Valor |
 | --- | --- |
-| Estado | En curso — validación externa |
+| Estado | En curso. Faltan verificación del destino y ensayo de restauración. |
 | Prioridad / momento | Alta, antes de publicar |
 | Responsable | Por asignar al iniciar |
 | Seguimiento central | [PENDIENTES.md](../PENDIENTES.md) |
@@ -36,7 +36,7 @@ Antes de publicar; consultas de metadatos cuando están disponibles las conexion
 ## Documentación de apoyo
 
 - [DESPLIEGUE-Y-RECUPERACION.md](../DESPLIEGUE-Y-RECUPERACION.md)
-- [CANDIDATO-Y-RECUPERACION.md](../CANDIDATO-Y-RECUPERACION.md)
+- [Ficha vigente](../DESPLIEGUE-Y-RECUPERACION.md) y [RC03 histórico](../audits/RC03-CANDIDATO-RECUPERACION-20261204.md)
 - [audits/OP01-RECUPERACION-OPERATIVA-20261204.md](../audits/OP01-RECUPERACION-OPERATIVA-20261204.md)
 - [Reglas del repositorio](../../AGENTS.md) y [operación segura](../OPERACION.md).
 
